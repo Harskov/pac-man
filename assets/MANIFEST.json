@@ -1,0 +1,115 @@
+{
+  "schema": 1,
+  "at": "2026-10-30T14:09:04Z",
+  "assets": [
+    {
+      "name": "D_6000",
+      "addr": "$6000",
+      "size": 4096,
+      "kind": "fill",
+      "sha256": "f47a8ec3e9aff2318d896942282ad4fe37d6391c82914f54a5da8a37de1300c6",
+      "source": true,
+      "path": "assets/D_6000.bin"
+    },
+    {
+      "name": "D_71A3",
+      "addr": "$71A3",
+      "size": 93,
+      "kind": "fill",
+      "sha256": "dbcfcc77f5774ed3333f3963eb84a324fd967de4d62c96631be6af1d6b3fe136",
+      "source": true,
+      "path": "assets/D_71A3.bin"
+    },
+    {
+      "name": "D_754E",
+      "addr": "$754E",
+      "size": 2686,
+      "kind": "bytes",
+      "sha256": "f31d0b08052c48d8a1082c35cf281ddae6ba014d312808d96f4527b67c8a4d86",
+      "source": false,
+      "path": "assets/D_754E.bin"
+    },
+    {
+      "name": "D_7FCC",
+      "addr": "$7FCC",
+      "size": 52,
+      "kind": "fill",
+      "sha256": "7955cb2de90dd9efc6df9fdbf5f5d10c114f4135a9a6b52db1003be749e32f7a",
+      "source": true,
+      "path": "assets/D_7FCC.bin"
+    },
+    {
+      "name": "D_8000",
+      "addr": "$8000",
+      "size": 902,
+      "kind": "bytes",
+      "sha256": "dc42f1bfcdbb69f06676ae0108a7bda62fa1fdaa4cda26d04ae8a2405575e7c1",
+      "source": false,
+      "path": "assets/D_8000.bin"
+    },
+    {
+      "name": "D_9290",
+      "addr": "$9290",
+      "size": 50,
+      "kind": "bytes",
+      "sha256": "05eb7a8e3ce0b05cc41563d54526e173ab6af130467390836b96921340b6978f",
+      "source": false,
+      "path": "assets/D_9290.bin"
+    },
+    {
+      "name": "D_9416",
+      "addr": "$9416",
+      "size": 154,
+      "kind": "bytes",
+      "sha256": "8e56a87f6da287a8326b8430bfc7b1576052515b4d33042febf34b558b0de1a2",
+      "source": false,
+      "path": "assets/D_9416.bin"
+    },
+    {
+      "name": "D_98B1",
+      "addr": "$98B1",
+      "size": 28,
+      "kind": "bytes",
+      "sha256": "c0bac323a8567bfe4bd3cca53708dbe71140852eb67caaed59b2602266b2d105",
+      "source": false,
+      "path": "assets/D_98B1.bin"
+    },
+    {
+      "name": "D_9954",
+      "addr": "$9954",
+      "size": 30,
+      "kind": "bytes",
+      "sha256": "0cf688a35ce5b021ae2d60fe807e890d809a019ab909a3dfefb7f40a76e83ef5",
+      "source": false,
+      "path": "assets/D_9954.bin"
+    },
+    {
+      "name": "D_9AD4",
+      "addr": "$9AD4",
+      "size": 1156,
+      "kind": "bytes",
+      "sha256": "057f47990e28daeccedb28e4a96fdc53a5a39ed2201d4e6a284735957ab77f1d",
+      "source": false,
+      "path": "assets/D_9AD4.bin"
+    },
+    {
+      "name": "D_9F58",
+      "addr": "$9F58",
+      "size": 144,
+      "kind": "fill",
+      "sha256": "81c611f35bff79491538b2f7cf201c7597a661a5c549633541c62bdc8af1613f",
+      "source": true,
+      "path": "assets/D_9F58.bin"
+    },
+    {
+      "name": "D_9FE8",
+      "addr": "$9FE8",
+      "size": 24,
+      "kind": "header",
+      "sha256": "550fb8a08610253052888b452d817b1ed6b66ca65902acbc28bccc65645f7785",
+      "source": true,
+      "path": "assets/D_9FE8.bin"
+    }
+  ],
+  "note": "the cartridge's data blocks; their bytes are extracted from the user's copy (data --extract) and never committed"
+}
