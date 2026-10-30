@@ -1,17 +1,43 @@
 {
  "categories": [
   {
-   "id": "unlabelled",
+   "id": "audio",
    "measures": {
     "fuzzy_match_percent": 0.0,
     "matched_code": 0,
     "matched_code_percent": 0.0,
     "matched_functions": 0,
     "matched_functions_percent": 0.0,
-    "total_code": 6969,
-    "total_functions": 117
+    "total_code": 1335,
+    "total_functions": 14
    },
-   "name": "unlabelled"
+   "name": "audio"
+  },
+  {
+   "id": "core",
+   "measures": {
+    "fuzzy_match_percent": 0.0,
+    "matched_code": 0,
+    "matched_code_percent": 0.0,
+    "matched_functions": 0,
+    "matched_functions_percent": 0.0,
+    "total_code": 4087,
+    "total_functions": 91
+   },
+   "name": "core"
+  },
+  {
+   "id": "platform",
+   "measures": {
+    "fuzzy_match_percent": 0.0,
+    "matched_code": 0,
+    "matched_code_percent": 0.0,
+    "matched_functions": 0,
+    "matched_functions_percent": 0.0,
+    "total_code": 1547,
+    "total_functions": 12
+   },
+   "name": "platform"
   }
  ],
  "measures": {
@@ -49,7 +75,7 @@
     "complete": false,
     "module_name": "code_7000",
     "progress_categories": [
-     "unlabelled"
+     "core"
     ],
     "source_path": "src/code_7000.s"
    },
@@ -138,7 +164,9 @@
     "complete": false,
     "module_name": "code_7200",
     "progress_categories": [
-     "unlabelled"
+     "audio",
+     "core",
+     "platform"
     ],
     "source_path": "src/code_7200.s"
    },
@@ -517,7 +545,9 @@
     "complete": false,
     "module_name": "code_8386",
     "progress_categories": [
-     "unlabelled"
+     "audio",
+     "core",
+     "platform"
     ],
     "source_path": "src/code_8386.s"
    },
@@ -556,7 +586,7 @@
     "complete": false,
     "module_name": "code_92C2",
     "progress_categories": [
-     "unlabelled"
+     "core"
     ],
     "source_path": "src/code_92C2.s"
    },
@@ -685,7 +715,8 @@
     "complete": false,
     "module_name": "code_94B0",
     "progress_categories": [
-     "unlabelled"
+     "audio",
+     "core"
     ],
     "source_path": "src/code_94B0.s"
    },
@@ -724,7 +755,7 @@
     "complete": false,
     "module_name": "code_98CD",
     "progress_categories": [
-     "unlabelled"
+     "core"
     ],
     "source_path": "src/code_98CD.s"
    },
@@ -773,7 +804,7 @@
     "complete": false,
     "module_name": "code_9972",
     "progress_categories": [
-     "unlabelled"
+     "core"
     ],
     "source_path": "src/code_9972.s"
    },

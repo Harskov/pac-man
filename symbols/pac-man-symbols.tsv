@@ -1,118 +1,118 @@
 name	unit	kind	status	label	evidence
-func_7000	code_7000	function	asm		
-func_7200	code_7200	function	asm		
-func_73E3	code_7200	function	asm		
-func_7411	code_7200	function	asm		
-func_741D	code_7200	function	asm		
-func_744A	code_7200	function	asm		
-func_744B	code_7200	function	asm		
-func_746A	code_7200	function	asm		
-func_746D	code_7200	function	asm		
-func_7470	code_7200	function	asm		
-func_74AC	code_7200	function	asm		
-func_74AD	code_7200	function	asm		
-func_74F7	code_7200	function	asm		
-func_751C	code_7200	function	asm		
-func_8386	code_8386	function	asm		
-func_8391	code_8386	function	asm		
-func_8497	code_8386	function	asm		
-func_854F	code_8386	function	asm		
-func_85A2	code_8386	function	asm		
-func_85CB	code_8386	function	asm		
-func_85D1	code_8386	function	asm		
-func_85E5	code_8386	function	asm		
-func_8650	code_8386	function	asm		
-func_8665	code_8386	function	asm		
-func_8696	code_8386	function	asm		
-func_86A6	code_8386	function	asm		
-func_86B2	code_8386	function	asm		
-func_86CC	code_8386	function	asm		
-func_8700	code_8386	function	asm		
-func_8702	code_8386	function	asm		
-func_8708	code_8386	function	asm		
-func_8709	code_8386	function	asm		
-func_8712	code_8386	function	asm		
-func_8719	code_8386	function	asm		
-func_87D3	code_8386	function	asm		
-func_8A33	code_8386	function	asm		
-func_8B23	code_8386	function	asm		
-func_8B45	code_8386	function	asm		
-func_8B54	code_8386	function	asm		
-func_8BB9	code_8386	function	asm		
-func_8BEC	code_8386	function	asm		
-func_8C28	code_8386	function	asm		
-func_8C3B	code_8386	function	asm		
-func_8CB1	code_8386	function	asm		
-func_8D2C	code_8386	function	asm		
-func_8D36	code_8386	function	asm		
-func_8D63	code_8386	function	asm		
-func_8D66	code_8386	function	asm		
-func_8D6A	code_8386	function	asm		
-func_8D75	code_8386	function	asm		
-func_8D93	code_8386	function	asm		
-func_8D99	code_8386	function	asm		
-func_8DA3	code_8386	function	asm		
-func_8DAB	code_8386	function	asm		
-func_8DB1	code_8386	function	asm		
-func_8DBA	code_8386	function	asm		
-func_8DBB	code_8386	function	asm		
-func_8E07	code_8386	function	asm		
-func_8E18	code_8386	function	asm		
-func_8E34	code_8386	function	asm		
-func_8E44	code_8386	function	asm		
-func_8E56	code_8386	function	asm		
-func_8F06	code_8386	function	asm		
-func_8F5E	code_8386	function	asm		
-func_8F5F	code_8386	function	asm		
-func_8FEA	code_8386	function	asm		
-func_903B	code_8386	function	asm		
-func_903F	code_8386	function	asm		
-func_905C	code_8386	function	asm		
-func_90C8	code_8386	function	asm		
-func_90EE	code_8386	function	asm		
-func_90F1	code_8386	function	asm		
-func_90F2	code_8386	function	asm		
-func_90FD	code_8386	function	asm		
-func_9104	code_8386	function	asm		
-func_9117	code_8386	function	asm		
-func_9122	code_8386	function	asm		
-func_9140	code_8386	function	asm		
-func_915E	code_8386	function	asm		
-func_917C	code_8386	function	asm		
-func_920F	code_8386	function	asm		
-func_9218	code_8386	function	asm		
-func_9224	code_8386	function	asm		
-func_9277	code_8386	function	asm		
-func_928F	code_8386	function	asm		
-func_92C2	code_92C2	function	asm		
-func_935C	code_92C2	function	asm		
-func_93CF	code_92C2	function	asm		
-func_94B0	code_94B0	function	asm		
-func_94F7	code_94B0	function	asm		
-func_9502	code_94B0	function	asm		
-func_9529	code_94B0	function	asm		
-func_9534	code_94B0	function	asm		
-func_9538	code_94B0	function	asm		
-func_95A8	code_94B0	function	asm		
-func_9633	code_94B0	function	asm		
-func_964E	code_94B0	function	asm		
-func_965B	code_94B0	function	asm		
-func_9667	code_94B0	function	asm		
-func_966D	code_94B0	function	asm		
-func_9671	code_94B0	function	asm		
-func_9677	code_94B0	function	asm		
-func_967B	code_94B0	function	asm		
-func_96AB	code_94B0	function	asm		
-func_96DC	code_94B0	function	asm		
-func_96FC	code_94B0	function	asm		
-func_9786	code_94B0	function	asm		
-func_97B4	code_94B0	function	asm		
-func_985B	code_94B0	function	asm		
-func_98CD	code_98CD	function	asm		
-func_98E3	code_98CD	function	asm		
-func_9921	code_98CD	function	asm		
-func_9972	code_9972	function	asm		
-func_99B1	code_9972	function	asm		
-func_99D6	code_9972	function	asm		
-func_99E2	code_9972	function	asm		
-func_9A06	code_9972	function	asm		
+func_7000	code_7000	function	asm	core	called from func_87D3; it touches no audio or display register
+func_7200	code_7200	function	asm	platform	it stores to the display register DLISTH at $724C
+func_73E3	code_7200	function	asm	audio	it stores to POKEY's AUDC1 at $73F8
+func_7411	code_7200	function	asm	core	called from func_7200; it touches no audio or display register
+func_741D	code_7200	function	asm	platform	it stores to the display register HSCROL at $7426
+func_744A	code_7200	function	asm	core	called from func_7411; it touches no audio or display register
+func_744B	code_7200	function	asm	core	called from func_7200; it touches no audio or display register
+func_746A	code_7200	function	asm	core	called from func_7200; it touches no audio or display register
+func_746D	code_7200	function	asm	core	called from func_744B; it touches no audio or display register
+func_7470	code_7200	function	asm	core	called from func_7200; it touches no audio or display register
+func_74AC	code_7200	function	asm	core	called from func_744B, func_74AD; it touches no audio or display register
+func_74AD	code_7200	function	asm	core	called from func_746D; it touches no audio or display register
+func_74F7	code_7200	function	asm	core	called from func_7200; it touches no audio or display register
+func_751C	code_7200	function	asm	platform	its address is stored to the interrupt vector VDSLST
+func_8386	code_8386	function	asm	platform	the cartridge's start vector (GOCART, $BFFE) points at it
+func_8391	code_8386	function	asm	platform	it stores to the display register GRACTL at $83BA
+func_8497	code_8386	function	asm	platform	it stores to the display register CHBASE at $8519
+func_854F	code_8386	function	asm	platform	its address is stored to the interrupt vector VDSLST
+func_85A2	code_8386	function	asm	platform	its address is stored to the interrupt vector VDSLST
+func_85CB	code_8386	function	asm	core	called from func_85D1, func_85E5; it touches no audio or display register
+func_85D1	code_8386	function	asm	platform	its address is stored to the interrupt vector VVBLKD
+func_85E5	code_8386	function	asm	platform	its address is stored to the interrupt vector VKYBDF
+func_8650	code_8386	function	asm	platform	it stores to the display register DLISTH at $865B
+func_8665	code_8386	function	asm	audio	it stores to POKEY's AUDF1 at $866C
+func_8696	code_8386	function	asm	core	called from func_8497, func_8719; it touches no audio or display register
+func_86A6	code_8386	function	asm	core	called from func_86B2; it touches no audio or display register
+func_86B2	code_8386	function	asm	core	called from func_8497, func_8719; it touches no audio or display register
+func_86CC	code_8386	function	asm	core	called from func_8391; it touches no audio or display register
+func_8700	code_8386	function	asm	core	called from func_8391; it touches no audio or display register
+func_8702	code_8386	function	asm	core	called from func_8391, func_86CC; it touches no audio or display register
+func_8708	code_8386	function	asm	core	called from func_86CC, func_8702; it touches no audio or display register
+func_8709	code_8386	function	asm	core	called from func_8391, func_86CC; it touches no audio or display register
+func_8712	code_8386	function	asm	core	called from func_8391; it touches no audio or display register
+func_8719	code_8386	function	asm	core	called from func_8497; it touches no audio or display register
+func_87D3	code_8386	function	asm	audio	it stores to POKEY's AUDC1 at $881F
+func_8A33	code_8386	function	asm	platform	it stores to the display register COLPF3 at $8B08
+func_8B23	code_8386	function	asm	core	called from func_8497; it touches no audio or display register
+func_8B45	code_8386	function	asm	core	called from func_8497; it touches no audio or display register
+func_8B54	code_8386	function	asm	core	called from func_8B45; it touches no audio or display register
+func_8BB9	code_8386	function	asm	audio	it stores to POKEY's AUDC4 at $8BD4
+func_8BEC	code_8386	function	asm	audio	it stores to POKEY's AUDC1 at $8C24
+func_8C28	code_8386	function	asm	core	called from func_87D3, func_8E56; it touches no audio or display register
+func_8C3B	code_8386	function	asm	core	called from func_87D3; it touches no audio or display register
+func_8CB1	code_8386	function	asm	core	called from func_87D3, func_8A33, func_8C3B; it touches no audio or display register
+func_8D2C	code_8386	function	asm	core	called from func_87D3, func_8A33, func_8C3B; it touches no audio or display register
+func_8D36	code_8386	function	asm	core	called from func_8E18, func_935C; it touches no audio or display register
+func_8D63	code_8386	function	asm	core	called from func_8D36; it touches no audio or display register
+func_8D66	code_8386	function	asm	core	called from func_8D36; it touches no audio or display register
+func_8D6A	code_8386	function	asm	core	called from func_87D3; it touches no audio or display register
+func_8D75	code_8386	function	asm	core	called from func_87D3; it touches no audio or display register
+func_8D93	code_8386	function	asm	core	called from func_86B2, func_87D3, func_8A33; it touches no audio or display register
+func_8D99	code_8386	function	asm	core	called from func_8D75; it touches no audio or display register
+func_8DA3	code_8386	function	asm	core	called from func_8D75; it touches no audio or display register
+func_8DAB	code_8386	function	asm	core	called from func_86A6, func_87D3, func_8A33; it touches no audio or display register
+func_8DB1	code_8386	function	asm	core	called from func_8DA3; it touches no audio or display register
+func_8DBA	code_8386	function	asm	core	called from func_8D75; it touches no audio or display register
+func_8DBB	code_8386	function	asm	core	called from func_7200, func_8497, func_8A33; it touches no audio or display register
+func_8E07	code_8386	function	asm	core	called from func_8497; it touches no audio or display register
+func_8E18	code_8386	function	asm	core	called from func_8C3B; it touches no audio or display register
+func_8E34	code_8386	function	asm	core	called from func_8E07; it touches no audio or display register
+func_8E44	code_8386	function	asm	core	called from func_8DBB, func_8E18; it touches no audio or display register
+func_8E56	code_8386	function	asm	audio	it stores to POKEY's AUDC1 at $8EA3
+func_8F06	code_8386	function	asm	core	called from func_87D3; it touches no audio or display register
+func_8F5E	code_8386	function	asm	core	called from func_8F06, func_8F5F; it touches no audio or display register
+func_8F5F	code_8386	function	asm	core	called from func_87D3; it touches no audio or display register
+func_8FEA	code_8386	function	asm	audio	it stores to POKEY's AUDF2 at $9034
+func_903B	code_8386	function	asm	audio	it stores to POKEY's AUDC2 at $903B
+func_903F	code_8386	function	asm	audio	it stores to POKEY's AUDF2 at $9055
+func_905C	code_8386	function	asm	audio	it stores to POKEY's AUDC3 at $9090
+func_90C8	code_8386	function	asm	audio	it stores to POKEY's AUDF1 at $90E9
+func_90EE	code_8386	function	asm	audio	it stores to POKEY's AUDC1 at $90EE
+func_90F1	code_8386	function	asm	core	called from func_90C8; it touches no audio or display register
+func_90F2	code_8386	function	asm	audio	it stores to POKEY's AUDF1 at $90F6
+func_90FD	code_8386	function	asm	core	called from func_7200, func_8DBB; it touches no audio or display register
+func_9104	code_8386	function	asm	core	called from func_90FD; it touches no audio or display register
+func_9117	code_8386	function	asm	core	called from func_8DBB; it touches no audio or display register
+func_9122	code_8386	function	asm	core	called from func_8497, func_8E18; it touches no audio or display register
+func_9140	code_8386	function	asm	core	called from func_8497, func_8A33; it touches no audio or display register
+func_915E	code_8386	function	asm	core	called from func_8497, func_8A33; it touches no audio or display register
+func_917C	code_8386	function	asm	core	called from func_87D3, func_8D2C; it touches no audio or display register
+func_920F	code_8386	function	asm	core	called from func_87D3, func_96FC; it touches no audio or display register
+func_9218	code_8386	function	asm	core	called from func_8F06; it touches no audio or display register
+func_9224	code_8386	function	asm	core	called from func_7000; it touches no audio or display register
+func_9277	code_8386	function	asm	core	called from func_92C2; it touches no audio or display register
+func_928F	code_8386	function	asm	core	called from func_9224, func_9277, func_92C2; it touches no audio or display register
+func_92C2	code_92C2	function	asm	core	called from func_9224; it touches no audio or display register
+func_935C	code_92C2	function	asm	core	called from func_87D3, func_9224, func_92C2; it touches no audio or display register
+func_93CF	code_92C2	function	asm	core	called from func_7000, func_9972, func_99B1; it touches no audio or display register
+func_94B0	code_94B0	function	asm	audio	it stores to POKEY's AUDC2 at $94F3
+func_94F7	code_94B0	function	asm	core	called from func_87D3; it touches no audio or display register
+func_9502	code_94B0	function	asm	core	called from func_8A33, func_94F7; it touches no audio or display register
+func_9529	code_94B0	function	asm	core	called from func_94F7; it touches no audio or display register
+func_9534	code_94B0	function	asm	core	called from func_9502; it touches no audio or display register
+func_9538	code_94B0	function	asm	core	called from func_87D3; it touches no audio or display register
+func_95A8	code_94B0	function	asm	core	called from func_87D3; it touches no audio or display register
+func_9633	code_94B0	function	asm	core	called from func_95A8, func_9667, func_9671; it touches no audio or display register
+func_964E	code_94B0	function	asm	core	called from func_966D, func_9677, func_967B; it touches no audio or display register
+func_965B	code_94B0	function	asm	core	called from func_967B; it touches no audio or display register
+func_9667	code_94B0	function	asm	core	called from func_95A8, func_96AB; it touches no audio or display register
+func_966D	code_94B0	function	asm	core	called from func_967B; it touches no audio or display register
+func_9671	code_94B0	function	asm	core	called from func_95A8, func_96AB; it touches no audio or display register
+func_9677	code_94B0	function	asm	core	called from func_967B; it touches no audio or display register
+func_967B	code_94B0	function	asm	core	called from func_95A8; it touches no audio or display register
+func_96AB	code_94B0	function	asm	core	called from func_87D3; it touches no audio or display register
+func_96DC	code_94B0	function	asm	core	called from func_96AB; it touches no audio or display register
+func_96FC	code_94B0	function	asm	core	called from func_87D3, func_8D2C; it touches no audio or display register
+func_9786	code_94B0	function	asm	core	called from func_8719; it touches no audio or display register
+func_97B4	code_94B0	function	asm	core	called from func_9972, func_99B1; it touches no audio or display register
+func_985B	code_94B0	function	asm	core	called from func_87D3; it touches no audio or display register
+func_98CD	code_98CD	function	asm	core	called from func_8DBB; it touches no audio or display register
+func_98E3	code_98CD	function	asm	core	called from func_7000, func_964E, func_96DC; it touches no audio or display register
+func_9921	code_98CD	function	asm	core	called from func_87D3; it touches no audio or display register
+func_9972	code_9972	function	asm	core	called from func_87D3; it touches no audio or display register
+func_99B1	code_9972	function	asm	core	called from func_95A8, func_964E; it touches no audio or display register
+func_99D6	code_9972	function	asm	core	called from func_7000, func_9972; it touches no audio or display register
+func_99E2	code_9972	function	asm	core	called from func_99B1, func_99D6; it touches no audio or display register
+func_9A06	code_9972	function	asm	core	called from func_87D3; it touches no audio or display register
