@@ -25,19 +25,19 @@ with AI assistance, and accepted only when the pinned toolchain rebuilt it to ma
 
 ## Progress
 
-**0 of 117 game functions are matched** (0 of 6,969 bytes of code, 0.0 %). 0 of the matched and 0 of all game functions carry a name whose evidence a script checked; 117 functions carry a subsystem label. Every name and its evidence: [docs/NAMES.md](docs/NAMES.md).
+**18 of 117 game functions are matched** (833 of 6,969 bytes of code, 11.95 %). 0 of the matched and 0 of all game functions carry a name whose evidence a script checked; so do 0 of 298 globals the matched code reaches; 117 functions carry a subsystem label. Every name and its evidence: [docs/NAMES.md](docs/NAMES.md).
 
 | Milestone | Status | Exit judged on |
 |---|---|---|
 | M1 Contributable | done | public-build.json ok=True; matched outside their unit: 0 |
 | M2 Identified | done | name pass closed: True; unlabelled game functions: 0; review pending: 0 |
-| M3 Platform boundary | current | 0/12 platform functions matched; PLATFORM.md present |
-| M4 Core | later | 0/91 core functions matched; FORMATS.md missing |
+| M3 Platform boundary | current | 10/12 platform functions matched; PLATFORM.md present |
+| M4 Core | later | 8/91 core functions matched; FORMATS.md missing |
 | M5 Gameplay | done | 0/0 gameplay functions matched (no function carries the label) |
-| M6 Complete | later | 0/117 game functions matched; check ok=True |
-| M7 Documented | later | docs.py check on the tree as it stands: 6 gap(s), first: docs/ARCHITECTURE.md missing; no game function matched yet; last recorded ok=None (never run) |
+| M6 Complete | later | 18/117 game functions matched; check ok=True |
+| M7 Documented | later | docs.py check on the tree as it stands: 7 gap(s), first: 18 matched function(s) without a purpose line: ['func_741D', 'func_744A', 'func_74AC', 'func_751C', 'func_8386']; last recorded ok=None (never run) |
 | M8 Behaviour-verified | not required | last behaviour compare ok=None at never |
-| M9 Reverse-engineered | done | names without checked evidence: 0; matches since the last name pass: 0; named types with two layouts: 0 |
+| M9 Reverse-engineered | later | names without checked evidence: 0; matches since the last name pass: 18; named types with two layouts: 0 |
 | M10 Designed | later | no design document yet |
 
 The milestones and why they come in this order: [ROADMAP.md](ROADMAP.md).
@@ -47,10 +47,10 @@ The same reports are tracked on [ByteMatch](https://bytematch.dev/Harskov/pac-ma
 ## How the source was made, and the AI disclosure
 
 The source here was written function by function and accepted only when the pinned toolchain rebuilt it to match the
-original under the project's criterion (the compiled code must be byte for byte the original's). Much of it was drafted with AI assistance (Claude, and the
+original under the project's criterion (the compiled code must be byte for byte the original's). Much of it was drafted with AI assistance (Claude, gemini-4-neon-high in antigravity, and the
 batch lane's models); every accepted function was rebuilt and compared by the tooling on the maintainer's machine, and
 the commit that adds a function carries a credit line naming who wrote it (`Co-Authored-By: Claude <noreply@anthropic.com>`
-for the operator's model, `Assisted-by: <model> (batch)` for the batch lane). A name — of a function, a type, a struct member
+for the operator's model, `Assisted-by: <model> (batch)` for the batch lane, `Assisted-by: <model> (<program>)` for the others named here). A name — of a function, a type, a struct member
 or a global — is written only after a script has checked each fact it cites against the code (a string, an SDK prototype, a
 library symbol, a checked caller, what the matched code does with a member) and every word of the name against those facts;
 otherwise the systematic placeholder stays. [docs/NAMES.md](docs/NAMES.md) lists every name with its evidence, so each one can
