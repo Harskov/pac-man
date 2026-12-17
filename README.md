@@ -25,13 +25,13 @@ with AI assistance, and accepted only when the pinned toolchain rebuilt it to ma
 
 ## Progress
 
-**106 of 117 game functions are matched** (4,302 of 6,969 bytes of code, 61.73 %). 3 of the matched and 3 of all game functions carry a name whose evidence a script checked; so do 22 of 298 globals the matched code reaches; 117 functions carry a subsystem label. Every name and its evidence: [docs/NAMES.md](docs/NAMES.md).
+**106 of 117 game functions are matched** (4,302 of 6,969 bytes of code, 61.73 %). 3 of the matched and 3 of all game functions carry a name whose evidence a script checked; so do 22 of 305 globals the matched code reaches; 117 functions carry a subsystem label. Every name and its evidence: [docs/NAMES.md](docs/NAMES.md).
 
 | Milestone | Status | Exit judged on |
 |---|---|---|
 | M1 Contributable | done | public-build.json ok=True; matched outside their unit: 0 |
-| M2 Identified | current | name pass closed: True; unlabelled game functions: 0; review pending: 88 |
-| M3 Platform boundary | later | 13/16 platform functions matched; PLATFORM.md present |
+| M2 Identified | done | name pass closed: True; unlabelled game functions: 0; review pending: 0 |
+| M3 Platform boundary | current | 13/16 platform functions matched; PLATFORM.md present |
 | M4 Core | later | 82/87 core functions matched; FORMATS.md missing |
 | M5 Gameplay | done | 0/0 gameplay functions matched (no function carries the label) |
 | M6 Complete | later | 106/117 game functions matched; check ok=True |

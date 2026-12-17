@@ -15,7 +15,7 @@ Classes of evidence:
 | Functions, library included | 3 of 117 (114 placeholders, 0 awaiting evidence) |
 | Types | 0 of 0 (0 placeholders, 0 awaiting evidence) |
 | Members the matched code reaches | 0 of 0 (0 placeholders, 0 awaiting evidence) |
-| Globals the matched code reaches | 22 of 298 (276 placeholders, 0 awaiting evidence) |
+| Globals the matched code reaches | 22 of 305 (283 placeholders, 0 awaiting evidence) |
 
 ## Functions
 

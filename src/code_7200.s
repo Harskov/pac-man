@@ -1,5 +1,5 @@
 ; @reference func_7200
-; counts D_00DE up to 4; on the fourth call loads AUDF1, AUDC1, AUDF2 and AUDC2 from the four-byte entry of D_754E selected by D_231E (offset $992), steps D_231E and restarts the count
+; increments D_00DE; when D_00DE reaches 4, loads AUDF1, AUDC1, AUDF2 and AUDC2 from the four-byte entry of D_754E+$992 selected by D_231E, increments D_231E and resets D_00DE to 0
 func_73E3:
         lda     D_00DE
         cmp     #$04

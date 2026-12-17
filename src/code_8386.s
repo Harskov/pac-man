@@ -407,7 +407,7 @@ func_8650:
 @L_865F:
         .byte   $70,$70,$70,$41
         .word   @L_865F
-; clears GTIA's HPOSP0-SIZEM and POKEY's AUDF1-AUDC4 (eight registers each), points the display list at $9EDF (BIOS shadow and hardware),
+; clears GTIA's HPOSP0-HPOSM3 and POKEY's AUDF1-AUDC4 (eight registers each), points the display list at D_9AD4+$40B (BIOS shadow and hardware),
 ; sets VDSLST to func_85A2, and copies four bytes from D_9AD4+$145 into D_000C-D_000F
 func_8665:
         lda     #$00
@@ -417,10 +417,10 @@ func_8665:
         sta     AUDF1,x
         dex
         bpl     @L_8669
-        lda     #$DF
+        lda     #<(D_9AD4+$40B)
         sta     D_0005
         sta     DLISTL
-        lda     #$9E
+        lda     #>(D_9AD4+$40B)
         sta     D_0006
         sta     DLISTH
         lda     #<func_85A2
@@ -760,9 +760,8 @@ func_8BB9:
         .byte   $AF,$AF,$AF,$AF,$AD,$AA,$A7,$A5
         .byte   $A3,$A2,$A1
 ; steps a sound on POKEY channel 1 while D_00D5 is non-zero, and returns at once when it is zero
-; D_00D5 below 7: raises the pitch value D_00D6 by 5 up to $B4 (AUDC1 $A5), then adds 1 to D_00D5 and holds the pitch (AUDC1 $A3)
-; D_00D5 of 7 or more: lowers D_00D6 by 5 until it reaches $78, then clears D_00D5 and sets AUDC1 to 0; at 9 it also adds 1 to D_00D5
-; the roles of D_00D5 and D_00D6 are inferred from these writes only
+; D_00D5 below 7: raises D_00D6 by 5 up to $B4 (AUDC1 $A5), then increments D_00D5 and holds the pitch (AUDC1 $A3)
+; D_00D5 of 7 or more: lowers D_00D6 by 5 to $78, then clears D_00D5 and AUDC1 (also increments D_00D5 at 9)
 func_8BEC:
         ldx     D_00D5
         beq     @L_8C27
@@ -927,7 +926,7 @@ func_8D36:
         jmp     @L_8D48
 @L_8D60:
         stx     D_0F74
-; stores X in D_0F76 and falls through to the shared return at func_8D66's predecessor
+; stores X in D_0F76 and falls through to func_8D66
 func_8D63:
         stx     D_0F76
 ; stores X in D_0F78
@@ -989,7 +988,7 @@ func_8DAB:
         lda     #$11
         ldx     #$35
         ldy     #$30
-; stores A, X and Y in D_2004, D_2005 and D_2006; the caller loads them with $11, $35 and $30 (func_8DAB)
+; stores A, X and Y in D_2004, D_2005 and D_2006 ($11, $35 and $30 from func_8DAB, or zeros from func_8DA3) and falls through to func_8DBA
 func_8DB1:
         sta     D_2004
         stx     D_2005
@@ -1228,10 +1227,9 @@ func_903F:
         lda     #$A4
         bne     func_903B
 ; @reference func_905C
-; steps a sound on POKEY channel 1 while D_00D2 is non-zero, and returns at once when it is zero
-; D_00D3 is the step index: at 6 it clears D_00D2 and D_00D3 and jumps to func_90EE with A zero, which sets AUDC1 to 0
-; otherwise it reads AUDF1 from a 6-byte table at D_9AD4+$237, or from the one at D_9AD4+$23E when D_00D4 is non-zero, adds 1 to D_00D3,
-; and falls through to func_90EE with A = $A4 (pure tone, volume 4)
+; steps a sound on POKEY channel 1 while D_00D2 is non-zero; returns at once when it is zero
+; at step index D_00D3 of 6, clears D_00D2 and D_00D3 and jumps to func_90EE with A = 0 to silence AUDC1
+; otherwise loads AUDF1 from D_9AD4+$237 (or D_9AD4+$23E when D_00D4 is non-zero), increments D_00D3 and falls through to func_90EE with A = $A4
 func_90C8:
         lda     D_00D2
         beq     func_90F1
@@ -1259,7 +1257,7 @@ func_90EE:
 ; shared return target
 func_90F1:
         rts
-; clears the eight POKEY registers AUDF1 through AUDCTL and returns
+; clears the eight POKEY audio registers AUDF1 through AUDC4 and returns
 func_90F2:
         ldy     #$07
         lda     #$00

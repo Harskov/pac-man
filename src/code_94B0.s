@@ -179,7 +179,7 @@ func_9633:
         rts
 @L_964C:
         lda     #$01
-; stores A to D_006D,x, then tests bit 7 of gFlags_AC,x: jumps to func_99B1 when it is set, else to func_98E3
+; stores A to D_006D,x, then tests bit 6 of gFlags_AC,x: jumps to func_99B1 when it is set, else to func_98E3
 func_964E:
         sta     D_006D,x
         lda     gFlags_AC,x
@@ -245,8 +245,8 @@ func_967B:
         cmp     #$88
         bne     func_966D
         beq     func_965B
-; for ghosts 1 to 3: when the low 7 bits of gFlags_AC,x are 0, calls func_96DC after decrementing D_00A8,x if it is not 0;
-; when D_00A8,x is 0, calls func_9671 for ghost 3, func_9667 for ghost 2, else func_9633
+; for X = 1 to 3: when the low 7 bits of gFlags_AC,x are 0, decrements D_00A8,x and calls func_96DC while D_00A8,x is non-zero;
+; when D_00A8,x is 0, calls func_9671 for X = 3, func_9667 for X = 2, else func_9633
 func_96AB:
         ldx     #$01
 @L_96AD:
@@ -298,7 +298,7 @@ func_96DC:
         jmp     func_98E3
 ; for X = 3 down to 0: D_006D,x of 1, 2, 4 or 8 picks the offset 0, $0A, $14 or $1E (any other value skips X); bit 7 of gFlags_AC,x makes it $28, bit 6 makes it $32 with Y = 0, else Y is $AA when D_008D is set or $54;
 ; stores Y to D_041C, copies the 10 bytes at D_9AD4+$1C plus the offset to D_0412, sets HPOSP0,x from gPlayer0HorizontalPosition,x,
-; copies the 16 bytes at $0410 to page $24+X at offset D_0063,x and calls func_920F
+; copies the 16 bytes at D_0410 to page $24+X at offset D_0063,x and calls func_920F
 func_96FC:
         ldx     #$03
 @L_96FE:
@@ -358,9 +358,9 @@ func_96FC:
         sta     D_0412,y
         dey
         bpl     @L_9750
-        lda     #$10
+        lda     #<D_0410
         sta     gPointer_44
-        lda     #$04
+        lda     #>D_0410
         sta     gPointerHi_45
         lda     gPlayer0HorizontalPosition,x
         sta     HPOSP0,x
