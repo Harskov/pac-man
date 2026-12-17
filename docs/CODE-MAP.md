@@ -1,6 +1,8 @@
 # Code map
 
-The cartridge image, $6000-$BFFF, in address order: each code unit's functions and each data block.
+The source covers $6000–$9FFF. The table lists each function and data block in that window.
+The first chip also responds at $4000–$5FFF and the second at $A000–$BFFF.
+The BIOS reads the header at $BFE8, which corresponds to $9FE8 in this table.
 A function starts at the start vector, a JSR target, an interrupt vector the code sets, an added entry or another
 function's branch target; a data block is bytes no path of the trace reached.
 

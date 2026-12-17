@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "levels": {
+    "label": "Screen",
+    "source": "prose",
+    "reason": "The cartridge has no level records. The display list and startup data describe one screen, while the progression routines still need matching.",
+    "order": [],
+    "exclude": [],
+    "display": {}
+  },
+  "groups": {},
+  "beat": {
+    "columns": []
+  },
+  "pacing": {
+    "title": "Placed instances per level",
+    "y_label": "Instances",
+    "group": null,
+    "axis": {}
+  },
+  "schedule": {
+    "columns": []
+  },
+  "elements": {
+    "rows": []
+  },
+  "seeds": {
+    "cell": 1,
+    "columns": [],
+    "idea": {}
+  }
+}
