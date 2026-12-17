@@ -32,7 +32,10 @@ import a52asm as asm  # noqa: E402
 
 # a score is the pipeline's in its own forms only: 100, a decimal or a percentage after `score`, not followed by points, per,
 # for or each. The game's own scoring is a note's business (`score 10 per dot`: remediation-107, pack-atari#7)
-PROCESS = re.compile(r"\b(run \d{4}-\d{2}-\d{2}|attempt[- ]\d+|matched\b|normali[sz]ers?\b|friction|F-\d+\b|K\d-|"
+# `friction` and `K<n>-` are the pipeline's words only in context: the friction log, report or entry, and a knowledge file
+# (K1-readability to K11-plain-writing); alone they are a game's or an SDK's words too (a physics term, `K0-5`). `matched with`
+# is plain English (remediation 2026-12-18-remediation-188; super-mario-64 run 2026-12-17-013 F-2, run 2026-12-17-010 F-1).
+PROCESS = re.compile(r"\b(run \d{4}-\d{2}-\d{2}|attempt[- ]\d+|matched\b(?!\s+with\b)|normali[sz]ers?\b|friction[- ](?:log|report|entr(?:y|ies)|export)|F-\d+\b|K(?:[1-9]|1[01])-[a-z]|"
                      r"scor(?:e|ed)\s*(?:at\s+)?[:=]?\s*(?:100(?:\.0+)?|\d{1,2}\.\d+|\d{1,3}(?:\.\d+)?\s?%)(?![\d.])"
                      r"(?!\s*(?:points?|pts|per|for|each)\b)|"
                      r"a52asm|a52dis|compile\.py|ledger\.py|lint_a52|batch lane|remediation|disassembler output)", re.I)
