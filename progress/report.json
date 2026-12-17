@@ -16,26 +16,26 @@
   {
    "id": "core",
    "measures": {
-    "fuzzy_match_percent": 74.26,
-    "matched_code": 3035,
-    "matched_code_percent": 74.26,
-    "matched_functions": 85,
-    "matched_functions_percent": 93.41,
-    "total_code": 4087,
-    "total_functions": 91
+    "fuzzy_match_percent": 74.39,
+    "matched_code": 2713,
+    "matched_code_percent": 74.39,
+    "matched_functions": 82,
+    "matched_functions_percent": 94.25,
+    "total_code": 3647,
+    "total_functions": 87
    },
    "name": "core"
   },
   {
    "id": "platform",
    "measures": {
-    "fuzzy_match_percent": 53.26,
-    "matched_code": 824,
-    "matched_code_percent": 53.26,
-    "matched_functions": 10,
-    "matched_functions_percent": 83.33,
-    "total_code": 1547,
-    "total_functions": 12
+    "fuzzy_match_percent": 57.67,
+    "matched_code": 1146,
+    "matched_code_percent": 57.67,
+    "matched_functions": 13,
+    "matched_functions_percent": 81.25,
+    "total_code": 1987,
+    "total_functions": 16
    },
    "name": "platform"
   }
@@ -176,7 +176,7 @@
    "functions": [
     {
      "fuzzy_match_percent": 100.0,
-     "name": "func_8386",
+     "name": "CartridgeStart",
      "size": 11
     },
     {
@@ -206,12 +206,12 @@
     },
     {
      "fuzzy_match_percent": 100.0,
-     "name": "func_85D1",
+     "name": "VerticalBlankDeferredHandler",
      "size": 20
     },
     {
      "fuzzy_match_percent": 100.0,
-     "name": "func_85E5",
+     "name": "KeyboardDeferredHandler",
      "size": 107
     },
     {
@@ -716,7 +716,8 @@
     "module_name": "code_94B0",
     "progress_categories": [
      "audio",
-     "core"
+     "core",
+     "platform"
     ],
     "source_path": "src/code_94B0.s"
    },

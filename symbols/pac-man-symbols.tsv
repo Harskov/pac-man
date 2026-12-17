@@ -11,16 +11,16 @@ func_746D	code_7200	function	matched	core	called from func_744B; it touches no a
 func_7470	code_7200	function	matched	core	called from func_7200; it touches no audio or display register
 func_74AC	code_7200	function	matched	core	called from func_744B, func_74AD; it touches no audio or display register
 func_74AD	code_7200	function	matched	core	called from func_746D; it touches no audio or display register
-func_74F7	code_7200	function	matched	core	called from func_7200; it touches no audio or display register
+func_74F7	code_7200	function	matched	platform	it stores to the display register HPOSP1 at $750F
 func_751C	code_7200	function	matched	platform	its address is stored to the interrupt vector VDSLST
-func_8386	code_8386	function	matched	platform	the cartridge's start vector (GOCART, $BFFE) points at it
+CartridgeStart	code_8386	function	matched	platform	the cartridge's start vector (GOCART, $BFFE) points at it; renamed from func_8386
 func_8391	code_8386	function	matched	platform	it stores to the display register GRACTL at $83BA
 func_8497	code_8386	function	matched	platform	it stores to the display register CHBASE at $8519
 func_854F	code_8386	function	matched	platform	its address is stored to the interrupt vector VDSLST
 func_85A2	code_8386	function	matched	platform	its address is stored to the interrupt vector VDSLST
 func_85CB	code_8386	function	matched	core	called from func_85D1, func_85E5; it touches no audio or display register
-func_85D1	code_8386	function	matched	platform	its address is stored to the interrupt vector VVBLKD
-func_85E5	code_8386	function	matched	platform	its address is stored to the interrupt vector VKYBDF
+VerticalBlankDeferredHandler	code_8386	function	matched	platform	its address is stored to the interrupt vector VVBLKD; renamed from func_85D1
+KeyboardDeferredHandler	code_8386	function	matched	platform	its address is stored to the interrupt vector VKYBDF; renamed from func_85E5
 func_8650	code_8386	function	matched	platform	it stores to the display register DLISTH at $865B
 func_8665	code_8386	function	matched	audio	it stores to POKEY's AUDF1 at $866C
 func_8696	code_8386	function	matched	core	called from func_8497, func_8719; it touches no audio or display register
@@ -41,7 +41,7 @@ func_8B54	code_8386	function	matched	core	called from func_8B45; it touches no a
 func_8BB9	code_8386	function	matched	audio	it stores to POKEY's AUDC4 at $8BD4
 func_8BEC	code_8386	function	matched	audio	it stores to POKEY's AUDC1 at $8C24
 func_8C28	code_8386	function	matched	core	called from func_87D3, func_8E56; it touches no audio or display register
-func_8C3B	code_8386	function	asm	core	called from func_87D3; it touches no audio or display register
+func_8C3B	code_8386	function	asm	platform	it stores to the display register HPOSP0 at $8C55
 func_8CB1	code_8386	function	matched	core	called from func_87D3, func_8A33, func_8C3B; it touches no audio or display register
 func_8D2C	code_8386	function	matched	core	called from func_87D3, func_8A33, func_8C3B; it touches no audio or display register
 func_8D36	code_8386	function	matched	core	called from func_8E18, func_935C; it touches no audio or display register
@@ -78,7 +78,7 @@ func_9117	code_8386	function	matched	core	called from func_8DBB; it touches no a
 func_9122	code_8386	function	matched	core	called from func_8497, func_8E18; it touches no audio or display register
 func_9140	code_8386	function	matched	core	called from func_8497, func_8A33; it touches no audio or display register
 func_915E	code_8386	function	matched	core	called from func_8497, func_8A33; it touches no audio or display register
-func_917C	code_8386	function	matched	core	called from func_87D3, func_8D2C; it touches no audio or display register
+func_917C	code_8386	function	matched	platform	it stores to the display register HPOSM0 at $91FF
 func_920F	code_8386	function	matched	core	called from func_87D3, func_96FC; it touches no audio or display register
 func_9218	code_8386	function	matched	core	called from func_8F06; it touches no audio or display register
 func_9224	code_8386	function	asm	core	called from func_7000; it touches no audio or display register
@@ -104,7 +104,7 @@ func_9677	code_94B0	function	matched	core	called from func_967B; it touches no a
 func_967B	code_94B0	function	matched	core	called from func_95A8; it touches no audio or display register
 func_96AB	code_94B0	function	matched	core	called from func_87D3; it touches no audio or display register
 func_96DC	code_94B0	function	matched	core	called from func_96AB; it touches no audio or display register
-func_96FC	code_94B0	function	matched	core	called from func_87D3, func_8D2C; it touches no audio or display register
+func_96FC	code_94B0	function	matched	platform	it stores to the display register HPOSP0 at $9762
 func_9786	code_94B0	function	matched	core	called from func_8719; it touches no audio or display register
 func_97B4	code_94B0	function	matched	core	called from func_9972, func_99B1; it touches no audio or display register
 func_985B	code_94B0	function	matched	core	called from func_87D3; it touches no audio or display register

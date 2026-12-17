@@ -27,14 +27,14 @@ function's branch target; a data block is bytes no path of the trace reached.
 | $754E | D_754E | data (bytes) | 2686 | — |
 | $7FCC | D_7FCC | data (fill) | 52 | — |
 | $8000 | D_8000 | data (bytes) | 902 | — |
-| $8386 | func_8386 | function | 11 | src/code_8386.s |
+| $8386 | CartridgeStart | function | 11 | src/code_8386.s |
 | $8391 | func_8391 | function | 262 | src/code_8386.s |
 | $8497 | func_8497 | function | 184 | src/code_8386.s |
 | $854F | func_854F | function | 83 | src/code_8386.s |
 | $85A2 | func_85A2 | function | 41 | src/code_8386.s |
 | $85CB | func_85CB | function | 6 | src/code_8386.s |
-| $85D1 | func_85D1 | function | 20 | src/code_8386.s |
-| $85E5 | func_85E5 | function | 107 | src/code_8386.s |
+| $85D1 | VerticalBlankDeferredHandler | function | 20 | src/code_8386.s |
+| $85E5 | KeyboardDeferredHandler | function | 107 | src/code_8386.s |
 | $8650 | func_8650 | function | 21 | src/code_8386.s |
 | $8665 | func_8665 | function | 49 | src/code_8386.s |
 | $8696 | func_8696 | function | 16 | src/code_8386.s |

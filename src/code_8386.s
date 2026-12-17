@@ -1,5 +1,5 @@
 ; cartridge start entry (GOCART): disables interrupts, clears D_2039-D_203E, and falls through to func_8391
-func_8386:
+CartridgeStart:
         sei
         lda     #$00
         ldx     #$05
@@ -15,13 +15,13 @@ func_8391:
         sta     NMIEN
         cld
         jsr     func_8650
-        ldy     #<func_85D1
+        ldy     #<VerticalBlankDeferredHandler
         sty     VVBLKD
-        ldx     #>func_85D1
+        ldx     #>VerticalBlankDeferredHandler
         stx     VVBLKD+1
-        lda     #<func_85E5
+        lda     #<KeyboardDeferredHandler
         sta     VKYBDF
-        lda     #>func_85E5
+        lda     #>KeyboardDeferredHandler
         sta     VKYBDF+1
         lda     #$02
         sta     SKCTL
@@ -76,16 +76,16 @@ func_8391:
         dex
         stx     D_0025
         lda     #<D_0800
-        sta     D_0046
+        sta     gPointer_46
         lda     #>D_0800
-        sta     D_0047
+        sta     gPointerHi_47
         lda     #<(D_8000+$1E1)
-        sta     D_0044
+        sta     gPointer_44
         lda     #>(D_8000+$1E1)
-        sta     D_0045
+        sta     gPointerHi_45
         ldy     #$00
 @L_842A:
-        lda     (D_0044),y
+        lda     (gPointer_44),y
         sta     D_0032
         bmi     @L_8432
         bpl     @L_845D
@@ -109,7 +109,7 @@ func_8391:
         jsr     func_8702
         jsr     func_8712
         jsr     func_8709
-        lda     (D_0044),y
+        lda     (gPointer_44),y
         and     #$0F
 @L_845D:
         jsr     func_8709
@@ -117,22 +117,22 @@ func_8391:
         jmp     @L_842A
 @L_8466:
         lda     #<(D_8000+$03)
-        sta     D_0044
+        sta     gPointer_44
         lda     #>(D_8000+$03)
-        sta     D_0045
+        sta     gPointerHi_45
         lda     #<D_3000
-        sta     D_0046
+        sta     gPointer_46
         lda     #>D_3000
-        sta     D_0047
+        sta     gPointerHi_47
         jsr     func_86CC
         lda     #<(D_9AD4+$325)
-        sta     D_0044
+        sta     gPointer_44
         lda     #>(D_9AD4+$325)
-        sta     D_0045
+        sta     gPointerHi_45
         lda     #<(D_1800+$08)
-        sta     D_0046
+        sta     gPointer_46
         lda     #>(D_1800+$08)
-        sta     D_0047
+        sta     gPointerHi_47
         jsr     func_86CC
         ldx     #$1F
 @L_848E:
@@ -320,7 +320,7 @@ func_85CB:
         pla
         rti
 ; deferred vertical blank handler (VVBLKD): resets D_0020 and D_004A, restores CHBASE to $F8, saturates D_004B at $80, and returns via func_85CB
-func_85D1:
+VerticalBlankDeferredHandler:
         lda     #$00
         sta     D_0020
         sta     D_004A
@@ -333,7 +333,7 @@ func_85D1:
         jmp     func_85CB
 ; deferred keyboard handler (VKYBDF): debounces keys with D_004B >= $0A, records A in D_00F1, and dispatches codes $0A-$0E
 ; $0E jumps to func_8391, $0C clears D_0021 and jumps to func_8497, $0D toggles D_0079, $0A toggles D_0022, and $0B steps D_0023
-func_85E5:
+KeyboardDeferredHandler:
         ldx     D_004B
         ldy     #$00
         sty     D_004B
@@ -466,15 +466,15 @@ func_86B2:
         sta     D_204B
         sta     D_204C
         bne     func_86A6
-; unpacks a byte stream read through D_0044 into the buffer at D_0046, one source byte per step, until a $FF byte
+; unpacks a byte stream read through gPointer_44 into the buffer at gPointer_46, one source byte per step, until a $FF byte
 ; a byte with its top two bits clear is an index into the table at D_9AD4+$2A1, and that table byte is stored once
 ; otherwise the top two bits are a repeat count less one and the low six bits are the table index; $FF returns through func_8708
 func_86CC:
         ldy     #$00
-        lda     (D_0044),y
+        lda     (gPointer_44),y
         and     #$C0
         bne     @L_86E3
-        lda     (D_0044),y
+        lda     (gPointer_44),y
         tax
         lda     D_9AD4+$2A1,x
         jsr     func_8709
@@ -489,7 +489,7 @@ func_86CC:
         lsr     a
         lsr     a
         sta     D_0032
-        lda     (D_0044),y
+        lda     (gPointer_44),y
         cmp     #$FF
         beq     func_8708
         and     #$3F
@@ -500,28 +500,28 @@ func_86CC:
         dec     D_0032
         bpl     @L_86F7
         bmi     @L_86DD
-; loads the byte at (D_0044),y and falls through to func_8702 to increment D_0044/D_0045
+; loads the byte at (gPointer_44),y and falls through to func_8702 to increment gPointer_44/gPointerHi_45
 func_8700:
-        lda     (D_0044),y
-; steps the 16-bit pointer at D_0044/D_0045 by one; falls through to the shared return at func_8708 when the low byte did not wrap
+        lda     (gPointer_44),y
+; steps the 16-bit pointer at gPointer_44/gPointerHi_45 by one; falls through to the shared return at func_8708 when the low byte did not wrap
 func_8702:
-        inc     D_0044
+        inc     gPointer_44
         bne     func_8708
-        inc     D_0045
+        inc     gPointerHi_45
 ; shared return target
 func_8708:
         rts
-; stores A at the byte D_0046/D_0047 points to, offset by Y, then steps the pointer by one
+; stores A at the byte gPointer_46/gPointerHi_47 points to, offset by Y, then steps the pointer by one
 func_8709:
-        sta     (D_0046),y
-        inc     D_0046
+        sta     (gPointer_46),y
+        inc     gPointer_46
         bne     @L_8711
-        inc     D_0047
+        inc     gPointerHi_47
 @L_8711:
         rts
-; loads the byte at (D_0044),y and shifts its high nibble down into the low four bits
+; loads the byte at (gPointer_44),y and shifts its high nibble down into the low four bits
 func_8712:
-        lda     (D_0044),y
+        lda     (gPointer_44),y
         lsr     a
         lsr     a
         lsr     a
@@ -667,11 +667,11 @@ func_8B45:
         dex
         bpl     @L_8B47
         rts
-; ANDs the 16 bytes at $74 in page $24+X ($23 for X of 4) with a mask D_00DC: from D_0068,x of $C0 up, one more low bit cleared
-; per step down to $C0; below $39, one more high bit per step up to $38. After eight steps it moves D_0068,x from $CA up to $2A
-; when D_006D,x is 8, or from $2A to $CA when it is 4; a D_0068,x of $39-$BF returns at once
+; ANDs the 16 bytes at $74 in page $24+X ($23 for X of 4) with a mask D_00DC: from gPlayer0HorizontalPosition,x of $C0 up, one more low bit cleared
+; per step down to $C0; below $39, one more high bit per step up to $38. After eight steps it moves gPlayer0HorizontalPosition,x from $CA up to $2A
+; when D_006D,x is 8, or from $2A to $CA when it is 4; a gPlayer0HorizontalPosition,x of $39-$BF returns at once
 func_8B54:
-        sta     D_004C
+        sta     gPointer_4C
         txa
         cmp     #$04
         bne     @L_8B5D
@@ -679,10 +679,10 @@ func_8B54:
 @L_8B5D:
         clc
         adc     #$24
-        sta     D_004D
+        sta     gPointerHi_4D
         lda     #$FF
         sta     D_00DC
-        lda     D_0068,x
+        lda     gPlayer0HorizontalPosition,x
         sta     D_00DD
         cmp     #$C0
         bcc     @L_8B8D
@@ -693,14 +693,14 @@ func_8B54:
         dec     D_00DD
         asl     D_00DC
         bcs     @L_8B70
-        lda     D_0068,x
+        lda     gPlayer0HorizontalPosition,x
         cmp     #$CA
         bcc     @L_8BAD
         lda     D_006D,x
         cmp     #$08
         bne     @L_8BAD
         lda     #$2A
-        sta     D_0068,x
+        sta     gPlayer0HorizontalPosition,x
         jmp     @L_8BAD
 @L_8B8D:
         cmp     #$39
@@ -712,20 +712,20 @@ func_8B54:
         inc     D_00DD
         lsr     D_00DC
         bcs     @L_8B91
-        lda     D_0068,x
+        lda     gPlayer0HorizontalPosition,x
         cmp     #$2A
         bne     @L_8BAD
         lda     D_006D,x
         cmp     #$04
         bne     @L_8BAD
         lda     #$CA
-        sta     D_0068,x
+        sta     gPlayer0HorizontalPosition,x
 @L_8BAD:
         ldy     #$0F
 @L_8BAF:
-        lda     (D_004C),y
+        lda     (gPointer_4C),y
         and     D_00DC
-        sta     (D_004C),y
+        sta     (gPointer_4C),y
         dey
         bpl     @L_8BAF
 @L_8BB8:
@@ -847,23 +847,23 @@ func_8CB1:
         bcs     @L_8CFF
         sta     D_0032
         lda     #<(D_0F00+$92)
-        sta     D_0046
+        sta     gPointer_46
         lda     #>(D_0F00+$92)
-        sta     D_0047
+        sta     gPointerHi_47
         ldx     #$00
 @L_8CE6:
         lda     D_9AD4+$24D,x
-        sta     (D_0046),y
-        inc     D_0046
+        sta     (gPointer_46),y
+        inc     gPointer_46
         clc
         adc     #$01
-        sta     (D_0046),y
+        sta     (gPointer_46),y
         cpx     D_0032
         beq     @L_8D2B
         inx
-        dec     D_0046
-        dec     D_0046
-        dec     D_0046
+        dec     gPointer_46
+        dec     gPointer_46
+        dec     gPointer_46
         bne     @L_8CE6
 @L_8CFF:
         cmp     #$12
@@ -876,13 +876,13 @@ func_8CB1:
         sec
         lda     #<(D_9AD4+$265)
         sbc     D_0032
-        sta     D_0044
+        sta     gPointer_44
         lda     #>(D_9AD4+$265)
         sbc     #$00
-        sta     D_0045
+        sta     gPointerHi_45
         ldx     #$00
 @L_8D19:
-        lda     (D_0044),y
+        lda     (gPointer_44),y
         sta     D_0F86,x
         clc
         adc     #$01
@@ -997,9 +997,9 @@ func_8DB1:
 ; shared return target
 func_8DBA:
         rts
-; clears pages D_2300-D_2700 through func_90FD, then clears D_005E-D_00FF with the zero func_90FD leaves in A
+; clears pages D_2300-D_2700 through func_90FD, then clears gPointer_5E-D_00FF with the zero func_90FD leaves in A
 ; calls func_9117 and func_98CD, copies seven bytes from D_9AD4 (one every fourth byte, from offset D_00E6) into D_0057-D_005D,
-; sets D_00AC to 2, copies 20 bytes from D_9AD4+$DE into D_005E-D_0071, calls func_8E44 with Y zero and clears the collision latches
+; sets gFlags_AC to 2, copies 20 bytes from D_9AD4+$DE into gPointer_5E-D_0071, calls func_8E44 with Y zero and clears the collision latches
 func_8DBB:
         jsr     func_90FD
         ldx     #$5E
@@ -1025,11 +1025,11 @@ func_8DBB:
         lda     D_9AD4+$18,y
         sta     D_005D
         lda     #$02
-        sta     D_00AC
+        sta     gFlags_AC
         ldx     #$13
 @L_8DF6:
         lda     D_9AD4+$DE,x
-        sta     D_005E,x
+        sta     gPointer_5E,x
         dex
         bpl     @L_8DF6
         ldy     #$00
@@ -1097,9 +1097,9 @@ func_8F06:
         lda     D_00C8
         beq     func_8F5E
         lda     D_0067
-        sta     D_0046
+        sta     gPointer_46
         lda     #$23
-        sta     D_0047
+        sta     gPointerHi_47
         lda     D_00CA
         beq     @L_8F1A
         dec     D_00CA
@@ -1122,13 +1122,13 @@ func_8F06:
         tay
         dey
         lda     D_9AD4+$C6,x
-        sta     (D_0046),y
+        sta     (gPointer_46),y
         rts
 @L_8F3B:
         ldy     #$0F
 @L_8F3D:
         lda     D_9AD4+$B4,y
-        sta     (D_0046),y
+        sta     (gPointer_46),y
         dey
         bpl     @L_8F3D
         jmp     func_9218
@@ -1136,7 +1136,7 @@ func_8F06:
         ldy     #$0F
 @L_8F4A:
         lda     D_9AD4+$166,y
-        sta     (D_0046),y
+        sta     (gPointer_46),y
         dey
         bpl     @L_8F4A
         rts
@@ -1144,7 +1144,7 @@ func_8F06:
         ldy     #$0F
         lda     #$00
 @L_8F57:
-        sta     (D_0046),y
+        sta     (gPointer_46),y
         dey
         bpl     @L_8F57
         sta     D_00C8
@@ -1207,23 +1207,23 @@ func_8FEA:
 func_903B:
         sta     AUDC2
         rts
-; steps the counter D_00D1 through $0D to $17, restarting at $0D after $17 (a zero starts it at $0D too)
+; steps the counter gChannel2AudioFrequency through $0D to $17, restarting at $0D after $17 (a zero starts it at $0D too)
 ; stores it in AUDF2, then sets AUDC2 to $A4 (pure tone, volume 4) through func_903B, which returns
 ; the bne is a branch-always because A is $A4
 func_903F:
-        lda     D_00D1
+        lda     gChannel2AudioFrequency
         bne     @L_9049
         lda     #$0C
-        sta     D_00D1
+        sta     gChannel2AudioFrequency
         bne     @L_9051
 @L_9049:
         cmp     #$17
         bne     @L_9051
         lda     #$0C
-        sta     D_00D1
+        sta     gChannel2AudioFrequency
 @L_9051:
-        inc     D_00D1
-        lda     D_00D1
+        inc     gChannel2AudioFrequency
+        lda     gChannel2AudioFrequency
         sta     AUDF2
         lda     #$A4
         bne     func_903B
@@ -1340,7 +1340,7 @@ func_915E:
         rts
 ; picks a pointer from the table at D_9AD4+$D4 by D_0071 (1, 2, 4, 8 give entries 3, 4, 2, 1; other values entry 0 with offset 0)
 ; adds an offset ($0A when D_00E3 is zero, else a byte of D_9AD4+$C4 that D_0089 cycles through), copies 10 bytes from there into D_0403-D_040C,
-; sets HPOSM3-HPOSM0 two apart from D_006C, copies D_0400-D_040F to page $23 at D_0067, and falls through to func_920F
+; sets HPOSM3-HPOSM0 two apart from gMissile3HorizontalPosition, copies D_0400-D_040F to page $23 at D_0067, and falls through to func_920F
 func_917C:
         lda     D_0071
         cmp     #$01
@@ -1387,31 +1387,31 @@ func_917C:
 @L_91BF:
         tax
         lda     D_9AD4+$D4,y
-        sta     D_0044
+        sta     gPointer_44
         iny
         lda     D_9AD4+$D4,y
-        sta     D_0045
+        sta     gPointerHi_45
         txa
         clc
-        adc     D_0044
-        sta     D_0044
+        adc     gPointer_44
+        sta     gPointer_44
         lda     #$00
-        adc     D_0045
-        sta     D_0045
+        adc     gPointerHi_45
+        sta     gPointerHi_45
         ldy     #$09
 @L_91D9:
-        lda     (D_0044),y
+        lda     (gPointer_44),y
         sta     D_0403,y
         dey
         bpl     @L_91D9
         lda     #<D_0400
-        sta     D_0044
+        sta     gPointer_44
         lda     #>D_0400
-        sta     D_0045
+        sta     gPointerHi_45
         lda     #>D_2300
-        sta     D_0047
+        sta     gPointerHi_47
         clc
-        lda     D_006C
+        lda     gMissile3HorizontalPosition
         sta     HPOSM3
         adc     #$02
         sta     HPOSM2
@@ -1420,28 +1420,28 @@ func_917C:
         adc     #$02
         sta     HPOSM0
         lda     D_0067
-        sta     D_0046
+        sta     gPointer_46
         ldy     #$0F
 @L_9208:
-        lda     (D_0044),y
-        sta     (D_0046),y
+        lda     (gPointer_44),y
+        sta     (gPointer_46),y
         dey
         bpl     @L_9208
-; stores zero at offsets $11 and $10 of the block that D_0046 points to, then falls through to func_9218
+; stores zero at offsets $11 and $10 of the block that gPointer_46 points to, then falls through to func_9218
 func_920F:
         lda     #$00
         ldy     #$11
-        sta     (D_0046),y
+        sta     (gPointer_46),y
         dey
-        sta     (D_0046),y
-; stores zero at the two bytes below the pointer at D_0046/D_0047, decrementing the pointer before each store
+        sta     (gPointer_46),y
+; stores zero at the two bytes below the pointer at gPointer_46/gPointerHi_47, decrementing the pointer before each store
 func_9218:
         ldy     #$00
         tya
-        dec     D_0046
-        sta     (D_0046),y
-        dec     D_0046
-        sta     (D_0046),y
+        dec     gPointer_46
+        sta     (gPointer_46),y
+        dec     gPointer_46
+        sta     (gPointer_46),y
         rts
 ; @reference func_9224
 ; adds one to the 16-bit counter at D_003C+X and D_003E+X (X from D_0033), carrying into the high byte

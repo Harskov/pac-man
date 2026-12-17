@@ -1,8 +1,8 @@
-; steps the object in X only when D_00AC,x is $02 or $82; picks a step index in Y (0 when D_0063,x is $74 and D_0068,x is outside $52-$A6,
-; else 1 when D_00AC,x has bit 7 set, else D_00E2), passes it to func_99D6, and when that returns plus
+; steps the object in X only when gFlags_AC,x is $02 or $82; picks a step index in Y (0 when D_0063,x is $74 and gPlayer0HorizontalPosition,x is outside $52-$A6,
+; else 1 when gFlags_AC,x has bit 7 set, else D_00E2), passes it to func_99D6, and when that returns plus
 ; calls func_93CF, func_97B4 (only if func_93CF returned nonzero) and func_98E3 once per count in D_00E5, Y+1 times
 func_9972:
-        lda     D_00AC,x
+        lda     gFlags_AC,x
         cmp     #$02
         beq     @L_997C
         cmp     #$82
@@ -11,13 +11,13 @@ func_9972:
         lda     D_0063,x
         cmp     #$74
         bne     @L_998C
-        lda     D_0068,x
+        lda     gPlayer0HorizontalPosition,x
         cmp     #$A7
         bcs     @L_9994
         cmp     #$52
         bcc     @L_9994
 @L_998C:
-        lda     D_00AC,x
+        lda     gFlags_AC,x
         bpl     @L_9998
         ldy     #$01
         bne     @L_999A
@@ -41,7 +41,7 @@ func_9972:
 @L_99B0:
         rts
 ; sets D_00E4 to 8, calls func_99E2 and keeps its Y result in D_00E5 as a loop counter; then, until D_0063,x equals
-; D_00A4,x and D_0068,x equals D_00A0,x, calls func_93CF, calls func_97B4 when that leaves Z clear, and calls
+; D_00A4,x and gPlayer0HorizontalPosition,x equals D_00A0,x, calls func_93CF, calls func_97B4 when that leaves Z clear, and calls
 ; func_98E3, counting D_00E5 down until it goes negative
 func_99B1:
         lda     #$08
@@ -52,7 +52,7 @@ func_99B1:
         lda     D_0063,x
         cmp     D_00A4,x
         bne     @L_99C6
-        lda     D_0068,x
+        lda     gPlayer0HorizontalPosition,x
         cmp     D_00A0,x
         beq     @L_99D5
 @L_99C6:
@@ -96,8 +96,8 @@ func_99E2:
 @L_99FD:
         .byte   $00,$11,$21,$31,$41,$51,$61,$71
         .byte   $81
-; with bit 0 of D_00DE clear, takes X from bits 1-2; when D_00AC,x is $82 (or $02 with X = 0) copies D_006C and D_0067
-; into D_00A0,x and D_00A4,x; with D_00AC,x $02 and D_00E7 zero it reads that pair from the table at D_9AD4+$245 instead;
+; with bit 0 of D_00DE clear, takes X from bits 1-2; when gFlags_AC,x is $82 (or $02 with X = 0) copies gMissile3HorizontalPosition and D_0067
+; into D_00A0,x and D_00A4,x; with gFlags_AC,x $02 and D_00E7 zero it reads that pair from the table at D_9AD4+$245 instead;
 ; for X = 3, 2 and 1 it compares distances with $50, compares with D_006A and D_0065, or adds or subtracts $18 by D_0071's low bits
 func_9A06:
         lda     D_00DE
@@ -105,7 +105,7 @@ func_9A06:
         lsr     a
         bcs     @L_9A52
         tax
-        lda     D_00AC,x
+        lda     gFlags_AC,x
         cmp     #$82
         bne     @L_9A17
         jmp     @L_9ABC
@@ -131,7 +131,7 @@ func_9A06:
 @L_9A38:
         lda     D_006B
         sec
-        sbc     D_006C
+        sbc     gMissile3HorizontalPosition
         bcs     @L_9A43
         eor     #$FF
         adc     #$01
@@ -139,21 +139,21 @@ func_9A06:
         cmp     #$50
         bcs     @L_9ABC
         lda     RANDOM
-        sta     D_00A3
+        sta     gRandomNumber
         tay
-        lda     func_8386,y
+        lda     CartridgeStart,y
         sta     D_00A7
 @L_9A52:
         rts
 @L_9A53:
         cpx     #$02
         bne     @L_9A86
-        lda     D_006C
+        lda     gMissile3HorizontalPosition
         sec
         sbc     D_006A
-        adc     D_006C
+        adc     gMissile3HorizontalPosition
         bcc     @L_9A6C
-        lda     D_006C
+        lda     gMissile3HorizontalPosition
         cmp     D_006A
         bcc     @L_9A6A
         lda     #$BE
@@ -187,7 +187,7 @@ func_9A06:
         sbc     #$18
 @L_9A93:
         sta     D_00A5
-        lda     D_006C
+        lda     gMissile3HorizontalPosition
         sta     D_00A1
         rts
 @L_9A9A:
@@ -200,7 +200,7 @@ func_9A06:
 @L_9AA4:
         lsr     a
         bcc     @L_9AB2
-        lda     D_006C
+        lda     gMissile3HorizontalPosition
         sbc     #$18
 @L_9AAB:
         sta     D_00A1
@@ -210,12 +210,12 @@ func_9A06:
 @L_9AB2:
         lsr     a
         bcc     @L_9A52
-        lda     D_006C
+        lda     gMissile3HorizontalPosition
         clc
         adc     #$18
         bne     @L_9AAB
 @L_9ABC:
-        lda     D_006C
+        lda     gMissile3HorizontalPosition
         sta     D_00A0,x
         lda     D_0067
         sta     D_00A4,x

@@ -16,7 +16,7 @@ func_98CD:
         sty     D_00E6
         rts
 ; steps the object in X by the direction code in D_006D,x: 1 decrements D_0063,x and 2 increments it,
-; both clearing D_004E,x; 4 and 8 flip D_004E,x between 0 and $FF and decrement or increment D_0068,x
+; both clearing D_004E,x; 4 and 8 flip D_004E,x between 0 and $FF and decrement or increment gPlayer0HorizontalPosition,x
 ; only when the flip leaves it nonzero. Does nothing when X is not 4 and D_008C is nonzero.
 func_98E3:
         cpx     #$04
@@ -45,7 +45,7 @@ func_98E3:
         eor     #$FF
         sta     D_004E,x
         beq     @L_9920
-        dec     D_0068,x
+        dec     gPlayer0HorizontalPosition,x
         rts
 @L_9912:
         cmp     #$08
@@ -54,7 +54,7 @@ func_98E3:
         eor     #$FF
         sta     D_004E,x
         beq     @L_9920
-        inc     D_0068,x
+        inc     gPlayer0HorizontalPosition,x
 @L_9920:
         rts
 ; stores a pair into D_00E2 and D_007A, chosen by comparing D_003C,y (y = D_0033) with two

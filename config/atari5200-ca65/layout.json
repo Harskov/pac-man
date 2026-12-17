@@ -142,7 +142,7 @@
       "end": 37520,
       "functions": [
         {
-          "name": "func_8386",
+          "name": "CartridgeStart",
           "addr": 33670,
           "size": 11
         },
@@ -172,12 +172,12 @@
           "size": 6
         },
         {
-          "name": "func_85D1",
+          "name": "VerticalBlankDeferredHandler",
           "addr": 34257,
           "size": 20
         },
         {
-          "name": "func_85E5",
+          "name": "KeyboardDeferredHandler",
           "addr": 34277,
           "size": 107
         },

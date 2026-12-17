@@ -83,10 +83,10 @@ func_746D:
         txa
         bne     func_74AD
 ; copies D_230F three-byte records from the pointer in D_2314/D_2315, starting at offset D_231C, into the tables at D_2400, D_2450 and D_24A0
-; the first column is $2C when bit 7 of D_2301 is set, else $28 minus D_230F; the next offset goes back to D_231C, then falls through to the rts at func_74AC
+; the first column is $2C when bit 7 of gFlags_2301 is set, else $28 minus D_230F; the next offset goes back to D_231C, then falls through to the rts at func_74AC
 func_7470:
         lda     #$2C
-        bit     D_2301
+        bit     gFlags_2301
         bmi     @L_747D
         lda     #$28
         sec
@@ -97,17 +97,17 @@ func_7470:
         sta     D_2316
         ldy     D_231C
         lda     D_2314
-        sta     D_0044
+        sta     gPointer_44
         lda     D_2315
-        sta     D_0045
+        sta     gPointerHi_45
 @L_7491:
-        lda     (D_0044),y
+        lda     (gPointer_44),y
         sta     D_2400,x
         iny
-        lda     (D_0044),y
+        lda     (gPointer_44),y
         sta     D_2450,x
         iny
-        lda     (D_0044),y
+        lda     (gPointer_44),y
         sta     D_24A0,x
         iny
         inx
@@ -117,14 +117,14 @@ func_7470:
 ; shared return target
 func_74AC:
         rts
-; copies D_2310 rows of D_2311 bytes each into RAM from page $25 on, at the low byte D_2313, one page per row
+; copies gCount_2310 rows of gCount_2311 bytes each into RAM from page $25 on, at the low byte D_2313, one page per row
 ; the source pointer comes from the word table at D_754E+$C0 indexed by D_230A, or from D_754E+$CC when D_04C0 is 1;
-; the source advances by D_2311 bytes per row, and the routine leaves through the rts at func_74AC
+; the source advances by gCount_2311 bytes per row, and the routine leaves through the rts at func_74AC
 func_74AD:
         lda     #$25
-        sta     D_0047
+        sta     gPointerHi_47
         lda     D_2313
-        sta     D_0046
+        sta     gPointer_46
         lda     D_230A
         asl     a
         tay
@@ -138,30 +138,30 @@ func_74AD:
         lda     D_754E+$CC,y
         ldx     D_754E+$CD,y
 @L_74D1:
-        sta     D_0044
-        stx     D_0045
-        ldx     D_2310
+        sta     gPointer_44
+        stx     gPointerHi_45
+        ldx     gCount_2310
 @L_74D8:
-        ldy     D_2311
+        ldy     gCount_2311
         dey
 @L_74DC:
-        lda     (D_0044),y
-        sta     (D_0046),y
+        lda     (gPointer_44),y
+        sta     (gPointer_46),y
         dey
         bpl     @L_74DC
         dex
         beq     func_74AC
-        lda     D_0044
+        lda     gPointer_44
         clc
-        adc     D_2311
-        sta     D_0044
+        adc     gCount_2311
+        sta     gPointer_44
         bcc     @L_74F2
-        inc     D_0045
+        inc     gPointerHi_45
 @L_74F2:
-        inc     D_0047
+        inc     gPointerHi_47
         jmp     @L_74D8
 ; adds D_2304 to the accumulator D_2319; when that addition carries, subtracts D_2302 from D_2312
-; and stores the result to HPOSP1 onward, D_2310 entries stepping 8 each
+; and stores the result to HPOSP1 onward, gCount_2310 entries stepping 8 each
 func_74F7:
         lda     D_2304
         clc
@@ -178,7 +178,7 @@ func_74F7:
         clc
         adc     #$08
         inx
-        cpx     D_2310
+        cpx     gCount_2310
         bne     @L_750F
 @L_751B:
         rts

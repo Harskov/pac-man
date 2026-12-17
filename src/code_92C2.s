@@ -73,9 +73,9 @@ func_935C:
         lda     #$00
         sta     D_00E9
         jmp     func_8D36
-; looks up D_0063,x and D_0068,x in two ten-byte tables, uses the two positions as row and column of D_9416, and
+; looks up D_0063,x and gPlayer0HorizontalPosition,x in two ten-byte tables, uses the two positions as row and column of D_9416, and
 ; returns the entry (also left in D_0032): 0 when a value is not found, the low four bits when bit 7 is set, with bit 0
-; cleared too when X is not 4 and D_00AC,x is 2
+; cleared too when X is not 4 and gFlags_AC,x is 2
 func_93CF:
         lda     D_0063,x
         ldy     #$09
@@ -93,7 +93,7 @@ func_93CF:
         asl     a
         asl     a
         sta     D_0032
-        lda     D_0068,x
+        lda     gPlayer0HorizontalPosition,x
         ldy     #$09
 @L_93EA:
         cmp     D_9AD4+$FC,y
@@ -113,7 +113,7 @@ func_93CF:
         cpx     #$04
         beq     @L_9411
         pha
-        lda     D_00AC,x
+        lda     gFlags_AC,x
         tay
         pla
         cpy     #$02

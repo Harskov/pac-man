@@ -159,13 +159,13 @@ func_9538:
 @L_95A7:
         rts
 ; @reference func_95A8
-; when D_0063,x is $64, keeps bit 7 of D_00AC,x, sets bit 1, and stores that back; stores 8 in D_006D,x when bit 7 is set, else 4,
+; when D_0063,x is $64, keeps bit 7 of gFlags_AC,x, sets bit 1, and stores that back; stores 8 in D_006D,x when bit 7 is set, else 4,
 ; then returns; otherwise loads 1 into A and continues into the code that follows
 func_9633:
         lda     D_0063,x
         cmp     #$64
         bne     @L_964C
-        lda     D_00AC,x
+        lda     gFlags_AC,x
         and     #$80
         ora     #$02
         bpl     @L_9645
@@ -175,39 +175,39 @@ func_9633:
         ldy     #$04
 @L_9647:
         sty     D_006D,x
-        sta     D_00AC,x
+        sta     gFlags_AC,x
         rts
 @L_964C:
         lda     #$01
-; stores A to D_006D,x, then tests bit 7 of D_00AC,x: jumps to func_99B1 when it is set, else to func_98E3
+; stores A to D_006D,x, then tests bit 7 of gFlags_AC,x: jumps to func_99B1 when it is set, else to func_98E3
 func_964E:
         sta     D_006D,x
-        lda     D_00AC,x
+        lda     gFlags_AC,x
         asl     a
         bmi     @L_9658
         jmp     func_98E3
 @L_9658:
         jmp     func_99B1
-; clears the high nibble of D_00AC,x, then copies the byte at D_9AD4+$13D,x to D_0008,x
+; clears the high nibble of gFlags_AC,x, then copies the byte at D_9AD4+$13D,x to D_0008,x
 func_965B:
-        lda     D_00AC,x
+        lda     gFlags_AC,x
         and     #$0F
-        sta     D_00AC,x
+        sta     gFlags_AC,x
         lda     D_9AD4+$13D,x
         sta     D_0008,x
         rts
-; when D_0068,x is $7C, continues into func_9633; otherwise falls through into the code that follows
+; when gPlayer0HorizontalPosition,x is $7C, continues into func_9633; otherwise falls through into the code that follows
 func_9667:
-        lda     D_0068,x
+        lda     gPlayer0HorizontalPosition,x
         cmp     #$7C
         beq     func_9633
 ; loads 8 in A and jumps to func_964E; the branch is always taken because A is not zero
 func_966D:
         lda     #$08
         bne     func_964E
-; branches to func_9633 when D_0068,x is $7C; otherwise continues into the code that follows
+; branches to func_9633 when gPlayer0HorizontalPosition,x is $7C; otherwise continues into the code that follows
 func_9671:
-        lda     D_0068,x
+        lda     gPlayer0HorizontalPosition,x
         cmp     #$7C
         beq     func_9633
 ; loads 4 into A and jumps to func_964E, which continues the shared code
@@ -215,7 +215,7 @@ func_9677:
         lda     #$04
         bne     func_964E
 ; when D_0063,x is not $74, stores $74 in D_00A4,x and jumps to func_964E with A = 2; when it is $74, X = 2 stores $70 in D_00A0,x
-; and X = 3 stores $88, then each jumps to func_965B if D_0068,x already holds that value, else to func_9677 or func_966D;
+; and X = 3 stores $88, then each jumps to func_965B if gPlayer0HorizontalPosition,x already holds that value, else to func_9677 or func_966D;
 ; any other X jumps to func_965B
 func_967B:
         lda     D_0063,x
@@ -234,23 +234,23 @@ func_967B:
 @L_9693:
         lda     #$70
         sta     D_00A0,x
-        lda     D_0068,x
+        lda     gPlayer0HorizontalPosition,x
         cmp     #$70
         bne     func_9677
         beq     func_965B
 @L_969F:
         lda     #$88
         sta     D_00A0,x
-        lda     D_0068,x
+        lda     gPlayer0HorizontalPosition,x
         cmp     #$88
         bne     func_966D
         beq     func_965B
-; for ghosts 1 to 3: when the low 7 bits of D_00AC,x are 0, calls func_96DC after decrementing D_00A8,x if it is not 0;
+; for ghosts 1 to 3: when the low 7 bits of gFlags_AC,x are 0, calls func_96DC after decrementing D_00A8,x if it is not 0;
 ; when D_00A8,x is 0, calls func_9671 for ghost 3, func_9667 for ghost 2, else func_9633
 func_96AB:
         ldx     #$01
 @L_96AD:
-        lda     D_00AC,x
+        lda     gFlags_AC,x
         and     #$7F
         bne     @L_96D6
         lda     D_00A8,x
@@ -296,8 +296,8 @@ func_96DC:
 @L_96F6:
         jsr     func_98E3
         jmp     func_98E3
-; for X = 3 down to 0: D_006D,x of 1, 2, 4 or 8 picks the offset 0, $0A, $14 or $1E (any other value skips X); bit 7 of D_00AC,x makes it $28, bit 6 makes it $32 with Y = 0, else Y is $AA when D_008D is set or $54;
-; stores Y to D_041C, copies the 10 bytes at D_9AD4+$1C plus the offset to D_0412, sets HPOSP0,x from D_0068,x,
+; for X = 3 down to 0: D_006D,x of 1, 2, 4 or 8 picks the offset 0, $0A, $14 or $1E (any other value skips X); bit 7 of gFlags_AC,x makes it $28, bit 6 makes it $32 with Y = 0, else Y is $AA when D_008D is set or $54;
+; stores Y to D_041C, copies the 10 bytes at D_9AD4+$1C plus the offset to D_0412, sets HPOSP0,x from gPlayer0HorizontalPosition,x,
 ; copies the 16 bytes at $0410 to page $24+X at offset D_0063,x and calls func_920F
 func_96FC:
         ldx     #$03
@@ -325,12 +325,12 @@ func_96FC:
 @L_9720:
         jmp     @L_977F
 @L_9723:
-        ldy     D_00AC,x
+        ldy     gFlags_AC,x
         bpl     @L_9729
         lda     #$28
 @L_9729:
         tay
-        lda     D_00AC,x
+        lda     gFlags_AC,x
         asl     a
         bmi     @L_973C
         tya
@@ -348,34 +348,34 @@ func_96FC:
         sty     D_041C
         clc
         adc     #<(D_9AD4+$1C)
-        sta     D_0044
+        sta     gPointer_44
         lda     #$00
         adc     #>(D_9AD4+$1C)
-        sta     D_0045
+        sta     gPointerHi_45
         ldy     #$09
 @L_9750:
-        lda     (D_0044),y
+        lda     (gPointer_44),y
         sta     D_0412,y
         dey
         bpl     @L_9750
         lda     #$10
-        sta     D_0044
+        sta     gPointer_44
         lda     #$04
-        sta     D_0045
-        lda     D_0068,x
+        sta     gPointerHi_45
+        lda     gPlayer0HorizontalPosition,x
         sta     HPOSP0,x
         lda     #$24
-        sta     D_0047
+        sta     gPointerHi_47
         txa
         clc
-        adc     D_0047
-        sta     D_0047
+        adc     gPointerHi_47
+        sta     gPointerHi_47
         lda     D_0063,x
-        sta     D_0046
+        sta     gPointer_46
         ldy     #$0F
 @L_9775:
-        lda     (D_0044),y
-        sta     (D_0046),y
+        lda     (gPointer_44),y
+        sta     (gPointer_46),y
         dey
         bpl     @L_9775
         jsr     func_920F
@@ -411,21 +411,21 @@ func_9786:
         rts
 @L_97AD:
         .byte   $00,$07,$02,$02,$06,$02,$06
-; sets D_00B4,x to 1 or 2 from D_0063,x against D_00A4,x and D_00B8,x to 8 or 4 from D_0068,x against D_00A0,x (0 when equal, the pair
-; swapped when bit 7 of D_00AC,x is set); clears from D_0032 the bit @L_9852 pairs with D_006D,x (1-2, 4-8), then stores in D_006D,x
+; sets D_00B4,x to 1 or 2 from D_0063,x against D_00A4,x and D_00B8,x to 8 or 4 from gPlayer0HorizontalPosition,x against D_00A0,x (0 when equal, the pair
+; swapped when bit 7 of gFlags_AC,x is set); clears from D_0032 the bit @L_9852 pairs with D_006D,x (1-2, 4-8), then stores in D_006D,x
 ; and returns in A the allowed D_00B4/D_00B8 bit of the larger distance, else the other one, else the lowest other bit left in D_0032
 func_97B4:
         lda     D_0063,x
         cmp     D_00A4,x
         beq     @L_97CC
         bcc     @L_97C4
-        lda     D_00AC,x
+        lda     gFlags_AC,x
         bmi     @L_97C8
 @L_97C0:
         lda     #$01
         bne     @L_97CE
 @L_97C4:
-        lda     D_00AC,x
+        lda     gFlags_AC,x
         bmi     @L_97C0
 @L_97C8:
         lda     #$02
@@ -434,17 +434,17 @@ func_97B4:
         lda     #$00
 @L_97CE:
         sta     D_00B4,x
-        lda     D_0068,x
+        lda     gPlayer0HorizontalPosition,x
         cmp     D_00A0,x
         beq     @L_97E8
         bcs     @L_97E0
-        lda     D_00AC,x
+        lda     gFlags_AC,x
         bmi     @L_97E4
 @L_97DC:
         lda     #$08
         bne     @L_97EA
 @L_97E0:
-        lda     D_00AC,x
+        lda     gFlags_AC,x
         bmi     @L_97DC
 @L_97E4:
         lda     #$04
@@ -466,7 +466,7 @@ func_97B4:
         adc     #$01
 @L_9801:
         sta     D_00E4
-        lda     D_0068,x
+        lda     gPlayer0HorizontalPosition,x
         sec
         sbc     D_00A0,x
         bcs     @L_980E
@@ -521,7 +521,7 @@ func_97B4:
         .byte   $0B
 ; while bit 7 of D_00E1 is clear, counts D_00E0 up to $3C (60 calls), then clears D_00E0 and increments D_00E1;
 ; when D_00E1 equals one of the bytes D_98B1+0, +4 or +8 (indexed by D_00E6) it clears D_00E7; when it equals one at
-; +$C to +$18 it sets D_00E7 to 1 and, for X = 3 to 0 where D_00AC,x is 2, maps D_006D,x through the table at D_9AD4+$3C7
+; +$C to +$18 it sets D_00E7 to 1 and, for X = 3 to 0 where gFlags_AC,x is 2, maps D_006D,x through the table at D_9AD4+$3C7
 func_985B:
         lda     D_00E1
         bmi     @L_98B0
@@ -558,7 +558,7 @@ func_985B:
         sta     D_00E7
         ldx     #$03
 @L_989F:
-        lda     D_00AC,x
+        lda     gFlags_AC,x
         cmp     #$02
         bne     @L_98AD
         lda     D_006D,x

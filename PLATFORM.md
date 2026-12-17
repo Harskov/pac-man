@@ -61,8 +61,8 @@ emulator provides these.
 
 | Vector | Handler |
 |---|---|
-| VVBLKD | func_85D1 |
+| VVBLKD | VerticalBlankDeferredHandler |
 | VDSLST | func_751C |
 | VDSLST | func_854F |
 | VDSLST | func_85A2 |
-| VKYBDF | func_85E5 |
+| VKYBDF | KeyboardDeferredHandler |
