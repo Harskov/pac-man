@@ -628,7 +628,346 @@ func_8719:
         sty     D_1C8F
         jsr     func_9786
         rts
-; @reference func_87D3
+; checks player and missile collision registers, updates the resulting state and sound, and calls the frame routines
+func_87D3:
+        jsr     func_8D75
+        lda     D_0024
+        beq     @L_87DE
+        cmp     #$02
+        beq     @L_87FC
+@L_87DE:
+        lda     D_0028
+        beq     @L_87EC
+        lda     D_0022
+        beq     @L_87E9
+        jsr     func_8D93
+@L_87E9:
+        jmp     func_8DAB
+@L_87EC:
+        lda     D_002E
+        beq     @L_87F3
+        jmp     func_8C3B
+@L_87F3:
+        lda     D_0029
+        bne     @L_8835
+        lda     D_002A
+        bne     @L_8805
+@L_87FB:
+        rts
+@L_87FC:
+        inc     D_002A
+        lda     #$00
+        sta     D_0024
+        jmp     func_8CB1
+@L_8805:
+        lda     D_00DE
+        and     #$03
+        bne     @L_87FB
+        ldx     D_0081
+        cpx     #$40
+        beq     @L_8830
+        lda     D_9AD4+$1AF,x
+        sta     AUDF1
+        lda     D_9AD4+$1EF,x
+        sta     AUDF2
+        lda     #$A8
+        sta     AUDC1
+        lda     #$A4
+        sta     AUDC2
+        inc     D_0081
+        cpx     #$28
+        bne     @L_87FB
+        jmp     func_8D2C
+@L_8830:
+        inc     D_0029
+@L_8832:
+        jsr     func_8D6A
+@L_8835:
+        lda     D_002C
+        beq     @L_885C
+        cmp     #$01
+        bne     @L_884F
+        jsr     func_8A33
+        lda     D_002B
+        bne     @L_87FB
+        lda     D_0028
+        bne     @L_87FB
+        inc     D_002C
+        lda     #$40
+        sta     D_002D
+        rts
+@L_884F:
+        lda     D_002D
+        beq     @L_8856
+        dec     D_002D
+        rts
+@L_8856:
+        lda     #$00
+        sta     D_002C
+        beq     @L_8832
+@L_885C:
+        jsr     func_94F7
+        lda     D_00CB
+        beq     @L_8869
+        jsr     func_8E56
+        jmp     func_8F06
+@L_8869:
+        lda     D_00C3
+        beq     @L_8870
+        jmp     func_905C
+@L_8870:
+        jsr     func_95A8
+        jsr     func_9538
+        lda     D_002E
+        bne     @L_88C6
+        ldx     #$00
+        ldy     #$01
+@L_887E:
+        lda     gFlags_AC,x
+        asl     a
+        bmi     @L_88BE
+        lda     #$74
+        cmp     D_0067
+        bne     @L_88A0
+        cmp     D_0063,x
+        bne     @L_88A0
+        lda     gMissile3HorizontalPosition
+        cmp     gPlayer0HorizontalPosition,x
+        bcs     @L_889A
+        sec
+        lda     gPlayer0HorizontalPosition,x
+        sbc     gMissile3HorizontalPosition
+        bne     @L_889C
+@L_889A:
+        sbc     gPlayer0HorizontalPosition,x
+@L_889C:
+        cmp     #$05
+        bcc     @L_88C9
+@L_88A0:
+        tya
+        bit     M1PL
+        beq     @L_88BE
+        bit     M2PL
+        beq     @L_88BE
+        lda     D_0067
+        cmp     D_0063,x
+        bcs     @L_88B8
+        sec
+        lda     D_0063,x
+        sbc     D_0067
+        bne     @L_88BA
+@L_88B8:
+        sbc     D_0063,x
+@L_88BA:
+        cmp     #$05
+        bcc     @L_88C9
+@L_88BE:
+        tya
+        asl     a
+        tay
+        inx
+        cpx     #$04
+        bne     @L_887E
+@L_88C6:
+        jmp     @L_899E
+@L_88C9:
+        lda     gFlags_AC,x
+        bmi     @L_88D0
+        jmp     @L_898B
+@L_88D0:
+        lda     #$42
+        sta     gFlags_AC,x
+        stx     D_00C6
+        inc     D_00C7
+        sec
+        lda     gMissile3HorizontalPosition
+        sbc     #$04
+        sta     HPOSM3
+        clc
+        ldy     #$02
+@L_88E3:
+        adc     #$02
+        sta     HPOSM0,y
+        dey
+        bpl     @L_88E3
+        adc     #$02
+        sta     HPOSP0,x
+        lda     #$DC
+        sta     D_000F
+        sta     D_0008,x
+        lda     D_0067
+        cmp     D_0063,x
+        beq     @L_8907
+        bcc     @L_8902
+        lda     #$FE
+        bmi     @L_8904
+@L_8902:
+        lda     #$02
+@L_8904:
+        clc
+        adc     D_0067
+@L_8907:
+        sta     gPointer_46
+        sta     gPointer_40
+        sta     gPointer_42
+        lda     #$23
+        sta     gPointerHi_41
+        sta     gPointerHi_47
+        jsr     func_920F
+        txa
+        clc
+        adc     gPointerHi_41
+        adc     #$01
+        sta     gPointerHi_43
+        sta     gPointerHi_47
+        lda     D_0063,x
+        sec
+        sbc     #$02
+        sta     gPointer_46
+        lda     #$00
+        ldy     #$14
+@L_892B:
+        sta     (gPointer_46),y
+        dey
+        bpl     @L_892B
+        lda     D_00C7
+        asl     a
+        tay
+        lda     D_9AD4+$22F,y
+        sta     gPointer_44
+        iny
+        lda     D_9AD4+$22F,y
+        sta     gPointerHi_45
+        ldy     #$0F
+@L_8941:
+        lda     (gPointer_44),y
+        sta     (gPointer_40),y
+        lda     D_9AD4+$172,y
+        sta     (gPointer_42),y
+        dey
+        bpl     @L_8941
+        ldy     #$11
+        lda     #$00
+        sta     (gPointer_40),y
+        dey
+        sta     (gPointer_40),y
+        sta     AUDC2
+        inc     D_00C3
+        lda     #$84
+        sta     D_00C5
+        lda     #$02
+        sta     D_00C4
+        lda     #$14
+        sta     PRIOR
+        lda     D_00C7
+        bne     @L_8970
+        lda     #$02
+        bne     @L_8986
+@L_8970:
+        cmp     #$01
+        bne     @L_8978
+        lda     #$04
+        bne     @L_8986
+@L_8978:
+        cmp     #$02
+        bne     @L_8980
+        lda     #$08
+        bne     @L_8986
+@L_8980:
+        lda     #$01
+        sta     D_0074
+        lda     #$06
+@L_8986:
+        sta     D_0075
+        jmp     func_935C
+@L_898B:
+        lda     D_0088
+        ora     #$80
+        sta     D_0088
+        jsr     func_90F2
+        lda     #$01
+        sta     D_008C
+        sta     D_00CB
+        lda     #$60
+        sta     D_00CC
+@L_899E:
+        lda     #$02
+        bit     M2PF
+        beq     @L_89F4
+        ldx     D_0033
+        lda     D_0038,x
+        cmp     #$0C
+        bcc     @L_89AF
+        lda     #$0C
+@L_89AF:
+        tax
+        lda     D_9AD4+$294,x
+        tax
+        ldy     #$00
+@L_89B6:
+        lda     D_9AD4+$26C,x
+        sta     D_0DF1,y
+        inx
+        iny
+        cpy     #$05
+        bne     @L_89B6
+        lda     #$01
+        sta     D_007F
+        lda     #$40
+        sta     D_0080
+        lda     #$00
+        sta     D_007D
+        sta     D_007B
+        sta     D_007C
+        lda     #$01
+        sta     D_00D5
+        lda     #$78
+        sta     D_00D6
+        ldx     D_0033
+        lda     D_0038,x
+        cmp     #$0C
+        bcc     @L_89E4
+        lda     #$0C
+@L_89E4:
+        asl     a
+        tax
+        lda     D_9AD4+$3F1,x
+        sta     D_0074
+        inx
+        lda     D_9AD4+$3F1,x
+        sta     D_0075
+        jsr     func_935C
+@L_89F4:
+        sta     HITCLR
+        lda     D_00CB
+        beq     @L_89FC
+@L_89FB:
+        rts
+@L_89FC:
+        jsr     func_8F5F
+        jsr     func_985B
+        jsr     func_8BB9
+        lda     D_00C3
+        bne     @L_89FB
+        jsr     func_90C8
+        jsr     func_8BEC
+        jsr     func_8C28
+        jsr     func_96FC
+        jsr     func_917C
+        jsr     func_7000
+        jsr     func_9921
+        lda     D_00DE
+        and     #$03
+        bne     @L_8A27
+        jsr     func_96AB
+@L_8A27:
+        jsr     func_9A06
+        ldx     #$03
+@L_8A2C:
+        jsr     func_9972
+        dex
+        bpl     @L_8A2C
+        rts
 ; with D_002B non-zero: counts D_002D down to zero, then copies D_1000-D_13FF (D_002B 1) or D_1400-D_17FF (D_002B 2) into D_0C00-D_0FFF,
 ; sets D_0033 to 0 or 1 and D_002B to 3; with D_002B zero and D_0022 set, copies D_0C00-D_0FFF out through func_9140 or func_915E, sets D_002D
 ; to $30 and D_002B to 2 or 1 (probably a switch between two players). When D_0034,x for X = D_0033 is zero, the function writes $AC-$B9 to

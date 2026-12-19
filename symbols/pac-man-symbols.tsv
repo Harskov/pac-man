@@ -33,7 +33,7 @@ func_8708	code_8386	function	matched	core	called from func_86CC, func_8702; it t
 func_8709	code_8386	function	matched	core	called from func_8391, func_86CC; it touches no audio or display register
 func_8712	code_8386	function	matched	core	called from func_8391; it touches no audio or display register
 func_8719	code_8386	function	matched	core	called from func_8497; it touches no audio or display register
-func_87D3	code_8386	function	asm	audio	it stores to POKEY's AUDC1 at $881F
+func_87D3	code_8386	function	matched	audio	it stores to POKEY's AUDC1 at $881F
 func_8A33	code_8386	function	matched	platform	it stores to the display register COLPF3 at $8B08
 func_8B23	code_8386	function	matched	core	called from func_8497; it touches no audio or display register
 func_8B45	code_8386	function	matched	core	called from func_8497; it touches no audio or display register
