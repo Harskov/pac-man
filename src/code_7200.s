@@ -1,4 +1,247 @@
-; @reference func_7200
+; Plays an interlude after boards 2, 5, 9, 13 and 17, then restores the maze display list.
+; Each interlude starts on an even scene index. Scene 3 keeps the previous picture
+; so the second half can continue from the same position.
+func_7200:
+        ldx     D_0033
+        lda     D_0038,x
+        ldx     #$00
+        cmp     #$01
+        beq     @L_7221
+        inx
+        inx
+        cmp     #$04
+        beq     @L_7221
+        inx
+        inx
+        cmp     #$08
+        beq     @L_7221
+        cmp     #$0C
+        beq     @L_7221
+        cmp     #$10
+        beq     @L_7221
+        jmp     @L_73AA
+
+@L_7221:
+        stx     D_04C0
+        lda     #$FF
+        sta     D_004A
+@L_7228:
+        lda     D_004A
+        bne     @L_7228
+        ldx     #$1C
+@L_722E:
+        lda     D_754E,x
+        sta     D_0480,x
+        dex
+        bpl     @L_722E
+        lda     #<func_751C
+        sta     VDSLST
+        lda     #>func_751C
+        sta     VDSLST+1
+        lda     #<D_0480
+        sta     D_0005
+        sta     DLISTL
+        lda     #>D_0480
+        sta     D_0006
+        sta     DLISTH
+        ldx     #$03
+@L_7251:
+        sta     HPOSM0,x
+        dex
+        bpl     @L_7251
+
+@L_7257:
+        jsr     func_90FD
+        ldx     D_04C0
+        lda     D_754E+$1D,x
+        tay
+        ldx     #$15
+@L_7263:
+        lda     D_754E+$23,y
+        sta     D_2300,x
+        dey
+        dex
+        bpl     @L_7263
+        lda     D_04C0
+        cmp     #$03
+        bne     @L_727D
+        lda     D_04C1
+        sta     D_231A
+        jmp     @L_72A1
+@L_727D:
+        ror     a
+        bcc     @L_7288
+        lda     #$2C
+        ldx     #$7C
+        ldy     #$CC
+        bne     @L_7293
+@L_7288:
+        lda     #$FF
+        sta     D_2318
+        lda     #$00
+        ldx     #$50
+        ldy     #$A0
+@L_7293:
+        sta     D_0492
+        stx     D_0495
+        sty     D_0498
+        lda     #$00
+        sta     HSCROL
+@L_72A1:
+        lda     #$FF
+        sta     D_00DE
+
+@L_72A5:
+        lda     #$FF
+        sta     D_004A
+@L_72A9:
+        lda     D_004A
+        bne     @L_72A9
+        lda     #$FF
+        sta     D_004A
+        lda     D_2312
+        sta     D_04C1
+        jsr     func_73E3
+        lda     D_2317
+        cmp     D_230D
+        bcs     @L_72C5
+        jmp     @L_7346
+
+@L_72C5:
+        lda     D_04C0
+        cmp     #$03
+        bne     @L_72E9
+        lda     D_231E
+        cmp     #$13
+        beq     @L_72D6
+        jmp     @L_7365
+@L_72D6:
+        lda     #<(D_754E+$341)
+        sta     D_2314
+        lda     #>(D_754E+$341)
+        sta     D_2315
+        lda     #$00
+        tax
+        jsr     func_746A
+        jmp     @L_72A5
+
+@L_72E9:
+        cmp     #$02
+        bne     @L_733E
+        lda     D_231F
+        beq     @L_7319
+        jsr     func_74F7
+        ldx     #$01
+        jsr     func_744B
+        lda     D_2320
+        cmp     #$07
+        beq     @L_7365
+        lda     D_2305
+        clc
+        adc     D_2307
+        sta     D_2307
+        bcc     @L_72A5
+        jsr     func_741D
+        jsr     func_7470
+        inc     D_2320
+        jmp     @L_72A5
+@L_7319:
+        lda     D_231B
+        cmp     #$13
+        bne     @L_733E
+        lda     #$01
+        sta     D_231F
+        ldy     #$18
+@L_7327:
+        lda     D_754E+$A7,y
+        sta     D_2300,y
+        dey
+        bpl     @L_7327
+        lda     #$00
+        sta     D_231C
+        lda     D_04C1
+        sta     D_2312
+        jmp     @L_7346
+@L_733E:
+        jsr     func_7411
+        ldx     #$00
+        jsr     func_744B
+@L_7346:
+        lda     gCount_2310
+        beq     @L_735B
+        lda     D_2317
+        cmp     D_230E
+        bcc     @L_735B
+        jsr     func_74F7
+        ldx     #$01
+        jsr     func_744B
+@L_735B:
+        lda     D_2317
+        cmp     #$FF
+        beq     @L_7365
+        inc     D_2317
+@L_7365:
+        lda     D_231E
+        cmp     #$3C
+        beq     @L_736F
+        jmp     @L_72A5
+
+@L_736F:
+        inc     D_04C0
+        lda     D_04C0
+        cmp     #$03
+        bne     @L_739C
+        jsr     func_741D
+        jsr     func_741D
+        lda     #<(D_754E+$32C)
+        sta     D_2314
+        lda     #>(D_754E+$32C)
+        sta     D_2315
+        lda     #$06
+        sta     D_230F
+        lda     #$00
+        tax
+        jsr     func_746A
+        lda     #$01
+        sta     D_231E
+        jmp     @L_72A5
+@L_739C:
+        ror     a
+        bcc     @L_73A2
+        jmp     @L_7257
+@L_73A2:
+        lda     #$FF
+        sta     D_004A
+@L_73A6:
+        lda     D_004A
+        bne     @L_73A6
+
+@L_73AA:
+        jsr     func_8650
+        jsr     func_8DBB
+        lda     #$FF
+        sta     D_004A
+@L_73B4:
+        lda     D_004A
+        bne     @L_73B4
+        lda     #$00
+        sta     NMIEN
+        sta     IRQEN
+        lda     #<(D_9AD4+$42D)
+        sta     D_0005
+        sta     DLISTL
+        lda     #>(D_9AD4+$42D)
+        sta     D_0006
+        sta     DLISTH
+        lda     #<func_854F
+        sta     VDSLST
+        lda     #>func_854F
+        sta     VDSLST+1
+        lda     #$C0
+        sta     NMIEN
+        lda     #$40
+        sta     IRQEN
+        rts
 ; increments D_00DE; when D_00DE reaches 4, loads AUDF1, AUDC1, AUDF2 and AUDC2 from the four-byte entry of D_754E+$992 selected by D_231E, increments D_231E and resets D_00DE to 0
 func_73E3:
         lda     D_00DE

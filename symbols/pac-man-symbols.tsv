@@ -1,6 +1,6 @@
 name	unit	kind	status	label	evidence
 func_7000	code_7000	function	matched	core	called from func_87D3; it touches no audio or display register
-func_7200	code_7200	function	asm	platform	it stores to the display register DLISTH at $724C
+func_7200	code_7200	function	matched	platform	it stores to the display register DLISTH at $724C
 func_73E3	code_7200	function	matched	audio	it stores to POKEY's AUDC1 at $73F8
 func_7411	code_7200	function	matched	core	called from func_7200; it touches no audio or display register
 func_741D	code_7200	function	matched	platform	it stores to the display register HSCROL at $7426
