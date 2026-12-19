@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "levels": {
-    "label": "Screen",
+    "label": "Board",
     "source": "prose",
-    "reason": "The cartridge has no level records. The display list and startup data describe one screen, while the progression routines still need matching.",
+    "reason": "The cartridge has no level records. Every board uses one maze, and the matched routines pick each board's numbers from tables.",
     "order": [],
     "exclude": [],
     "display": {}

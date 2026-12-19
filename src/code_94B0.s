@@ -158,7 +158,92 @@ func_9538:
         dec     D_007C
 @L_95A7:
         rts
-; @reference func_95A8
+; for X = 3 down to 0, skips an entry whose gFlags_AC,x is $44, has bit 6 clear or whose X equals D_00C6, and counts the rest in D_00D0;
+; at position $7C,$64 an entry with D_006D,x of 1 gets 4 there (D_0063,x is $64, so the bne is always taken), any other gets gFlags_AC,x $44;
+; elsewhere D_00A0,x/D_00A4,x get $7C/$64 and func_99B1 runs; a zero count clears gChannel2AudioFrequency, else with D_00C3 clear func_903F runs;
+; then for each X with bit 2 of gFlags_AC,x set, calls func_967B when bit 6 is set, else on every fourth D_00DE func_9671 (X 3), func_9667 (X 2) or func_9633
+func_95A8:
+        lda     #$00
+        sta     D_00D0
+        ldx     #$03
+@L_95AE:
+        lda     gFlags_AC,x
+        cmp     #$44
+        beq     @L_95E9
+        asl     a
+        bpl     @L_95E9
+        cpx     D_00C6
+        beq     @L_95E9
+        inc     D_00D0
+        lda     gPlayer0HorizontalPosition,x
+        tay
+        lda     D_0063,x
+        cpy     #$7C
+        bne     @L_95DE
+        cmp     #$64
+        bne     @L_95DE
+        lda     D_006D,x
+        cmp     #$01
+        bne     @L_95D8
+        lda     #$04
+        sta     D_006D,x
+        lda     D_0063,x
+        bne     @L_95DE
+@L_95D8:
+        lda     #$44
+        sta     gFlags_AC,x
+        bne     @L_95E9
+@L_95DE:
+        lda     #$7C
+        sta     D_00A0,x
+        lda     #$64
+        sta     D_00A4,x
+        jsr     func_99B1
+@L_95E9:
+        dex
+        bpl     @L_95AE
+        lda     D_00D0
+        bne     @L_95F6
+        lda     #$00
+        sta     gChannel2AudioFrequency
+        beq     @L_95FD
+@L_95F6:
+        lda     D_00C3
+        bne     @L_95FD
+        jsr     func_903F
+@L_95FD:
+        ldx     #$03
+@L_95FF:
+        lda     gFlags_AC,x
+        clc
+        lsr     a
+        lsr     a
+        lsr     a
+        bcc     @L_962F
+        lda     gFlags_AC,x
+        asl     a
+        bpl     @L_9612
+        jsr     func_967B
+        jmp     @L_962F
+@L_9612:
+        lda     D_00DE
+        and     #$03
+        bne     @L_962F
+        cpx     #$03
+        bne     @L_9622
+        jsr     func_9671
+        jmp     @L_962F
+@L_9622:
+        cpx     #$02
+        bne     @L_962C
+        jsr     func_9667
+        jmp     @L_962F
+@L_962C:
+        jsr     func_9633
+@L_962F:
+        dex
+        bpl     @L_95FF
+        rts
 ; when D_0063,x is $64, keeps bit 7 of gFlags_AC,x, sets bit 1, and stores that back; stores 8 in D_006D,x when bit 7 is set, else 4,
 ; then returns; otherwise loads 1 into A and continues into the code that follows
 func_9633:

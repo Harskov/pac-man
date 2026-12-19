@@ -1,4 +1,94 @@
-; @reference func_92C2
+; tests the bits 0-3 of D_003A,x (X = D_0033) for the four positions D_0067 $3C or $A4 by gMissile3HorizontalPosition $3A or $BE;
+; with no match jumps to func_928F, else clears that bit, clears the byte at (gPointer_5E),y, sets digit D_0076 to 5 and adds it
+; with func_935C, sets D_00DB from D_0038,x (at most $12), sets bit 7 of gFlags_AC,x where bit 6 is clear, then jumps to func_9277
+func_92C2:
+        sty     D_00E4
+        ldx     D_0033
+        lda     D_003A,x
+        sta     D_0032
+        ldx     D_0067
+        ldy     gMissile3HorizontalPosition
+        lda     #$01
+        bit     D_0032
+        beq     @L_92DC
+        cpx     #$3C
+        bne     @L_92DC
+        cpy     #$3A
+        beq     @L_9303
+@L_92DC:
+        asl     a
+        bit     D_0032
+        beq     @L_92E9
+        cpx     #$3C
+        bne     @L_92E9
+        cpy     #$BE
+        beq     @L_9303
+@L_92E9:
+        asl     a
+        bit     D_0032
+        beq     @L_92F6
+        cpx     #$A4
+        bne     @L_92F6
+        cpy     #$3A
+        beq     @L_9303
+@L_92F6:
+        asl     a
+        bit     D_0032
+        beq     func_928F
+        cpx     #$A4
+        bne     func_928F
+        cpy     #$BE
+        bne     func_928F
+@L_9303:
+        eor     #$0F
+        and     D_0032
+        ldx     D_0033
+        sta     D_003A,x
+        lda     #$05
+        sta     D_0076
+        ldy     D_00E4
+        lda     #$00
+        sta     (gPointer_5E),y
+        lda     #$03
+        sta     D_0087
+        jsr     func_935C
+        lda     #$01
+        sta     D_00DA
+        lda     #$FF
+        sta     D_00C7
+        ldx     D_0033
+        lda     D_0038,x
+        cmp     #$13
+        bcc     @L_932E
+        lda     #$12
+@L_932E:
+        tax
+        lda     D_9AD4+$153,x
+        sta     D_00DB
+        lda     #$3C
+        sta     D_00DF
+        ldx     #$03
+@L_933A:
+        lda     gFlags_AC,x
+        asl     a
+        bmi     @L_9356
+        lda     gFlags_AC,x
+        ora     #$80
+        sta     gFlags_AC,x
+        lsr     a
+        lsr     a
+        lsr     a
+        bcs     @L_9356
+        and     #$3B
+        beq     @L_9356
+        lda     D_006D,x
+        tay
+        lda     D_9AD4+$3C7,y
+        sta     D_006D,x
+@L_9356:
+        dex
+        bpl     @L_933A
+        jmp     func_9277
 ; adds the six BCD digits at D_0072-D_0077 into the six screen digits ending at D_2000+$2F (D_0033 zero) or
 ; D_2000+$4C, blanking leading zeros, then clears D_0072-D_0077; the first time D_202B or D_2048 is no longer blank,
 ; increments D_0036,x and D_0034,x, stores $0079 in D_00E8/D_00E9 and jumps to func_8D36

@@ -629,7 +629,138 @@ func_8719:
         jsr     func_9786
         rts
 ; @reference func_87D3
-; @reference func_8A33
+; with D_002B non-zero: counts D_002D down to zero, then copies D_1000-D_13FF (D_002B 1) or D_1400-D_17FF (D_002B 2) into D_0C00-D_0FFF,
+; sets D_0033 to 0 or 1 and D_002B to 3; with D_002B zero and D_0022 set, copies D_0C00-D_0FFF out through func_9140 or func_915E, sets D_002D
+; to $30 and D_002B to 2 or 1 (probably a switch between two players). When D_0034,x for X = D_0033 is zero, the function writes $AC-$B9 to
+; D_0DED-D_0DFA and $44 to D_000F and COLPF3. If D_002B is then zero, it sets D_0021 to 3 before the final jump to func_9502.
+; each bne after an immediate load is a branch-always
+func_8A33:
+        jsr     func_9502
+        lda     D_002B
+        beq     @L_8AA3
+        ldx     D_002D
+        beq     @L_8A41
+        dec     D_002D
+        rts
+@L_8A41:
+        cmp     #$01
+        bne     @L_8A6B
+        ldx     #$00
+@L_8A47:
+        lda     D_1000,x
+        sta     D_0C00,x
+        lda     D_1100,x
+        sta     D_0D00,x
+        lda     D_1200,x
+        sta     D_0E00,x
+        lda     D_1300,x
+        sta     D_0F00,x
+        inx
+        bne     @L_8A47
+        jsr     func_8D93
+        lda     #$00
+        sta     D_0033
+        beq     @L_8A9E
+@L_8A6B:
+        cmp     #$02
+        bne     @L_8A95
+        ldx     #$00
+@L_8A71:
+        lda     D_1400,x
+        sta     D_0C00,x
+        lda     D_1500,x
+        sta     D_0D00,x
+        lda     D_1600,x
+        sta     D_0E00,x
+        lda     D_1700,x
+        sta     D_0F00,x
+        inx
+        bne     @L_8A71
+        jsr     func_8DAB
+        lda     #$01
+        sta     D_0033
+        bne     @L_8A9E
+@L_8A95:
+        jsr     func_9502
+        lda     #$00
+        sta     D_002B
+        beq     @L_8AE6
+@L_8A9E:
+        lda     #$03
+@L_8AA0:
+        sta     D_002B
+        rts
+@L_8AA3:
+        lda     D_0022
+        beq     @L_8AE6
+        lda     D_0033
+        bne     @L_8AC8
+        lda     D_0035
+        beq     @L_8AE6
+        lda     D_0034
+        bne     @L_8ABD
+        lda     #$02
+        sta     D_002B
+        lda     #$30
+        sta     D_002D
+        bne     @L_8AF5
+@L_8ABD:
+        jsr     func_9140
+        lda     #$30
+        sta     D_002D
+        lda     #$02
+        bne     @L_8AA0
+@L_8AC8:
+        lda     D_0034
+        beq     @L_8AE6
+        lda     D_0035
+        bne     @L_8ADA
+        lda     #$01
+        sta     D_002B
+        lda     #$30
+        sta     D_002D
+        bne     @L_8AF5
+@L_8ADA:
+        jsr     func_915E
+        lda     #$30
+        sta     D_002D
+        lda     #$01
+        sta     D_002B
+@L_8AE5:
+        rts
+@L_8AE6:
+        ldx     D_0033
+        lda     D_0034,x
+        beq     @L_8AF5
+        jsr     func_8DBB
+        jsr     func_8CB1
+        jmp     func_8D2C
+@L_8AF5:
+        lda     #$AC
+        ldx     #$00
+@L_8AF9:
+        sta     D_0DED,x
+        clc
+        adc     #$01
+        inx
+        cpx     #$0E
+        bne     @L_8AF9
+        lda     #$44
+        sta     D_000F
+        sta     COLPF3
+        lda     D_002B
+        bne     @L_8AE5
+        ldx     #$FF
+        stx     D_0026
+        inx
+        stx     D_002C
+        inx
+        stx     D_0028
+        inx
+        inx
+        stx     D_0021
+        jsr     func_8DAB
+        jmp     func_9502
 ; compares the six bytes at D_2000+X with D_2039-D_203E, first byte first; the first difference decides
 ; copies the six bytes from D_2000+X into D_2039-D_203E when they are greater, and returns unchanged when they are less or equal
 func_8B23:
@@ -815,7 +946,80 @@ func_8C28:
         inc     D_008D
 @L_8C3A:
         rts
-; @reference func_8C3B
+; steps a sequence by D_002F, one stage per call: 0 silences POKEY and waits $40 calls; 1 clears HPOSP0-HPOSP3, sets D_000C to $0C and waits $10;
+; 2 alternates D_000C between $0C and $86 every $10 calls, seven times; 3 calls func_7200; 4 bumps D_0034 and D_0038 at D_0033,
+; redraws through func_8E18, func_8CB1 and func_8D2C, clears D_002E and D_002F and sets D_002C to 2 and D_002D to $40
+func_8C3B:
+        lda     D_002F
+        bne     @L_8C49
+        jsr     func_90F2
+        lda     #$40
+@L_8C44:
+        sta     D_0030
+@L_8C46:
+        inc     D_002F
+        rts
+@L_8C49:
+        cmp     #$01
+        bne     @L_8C6A
+        lda     D_0030
+        bne     @L_8C67
+        lda     #$00
+        ldx     #$03
+@L_8C55:
+        sta     HPOSP0,x
+        dex
+        bpl     @L_8C55
+        lda     #$0C
+        sta     D_000C
+        lda     #$07
+        sta     D_0031
+        lda     #$10
+        bne     @L_8C44
+@L_8C67:
+        dec     D_0030
+        rts
+@L_8C6A:
+        cmp     #$02
+        bne     @L_8C89
+        lda     D_0030
+        bne     @L_8C67
+        dec     D_0031
+        beq     @L_8C46
+        lda     D_0031
+        clc
+        lsr     a
+        bcc     @L_8C80
+        lda     #$0C
+        bne     @L_8C82
+@L_8C80:
+        lda     #$86
+@L_8C82:
+        sta     D_000C
+        lda     #$10
+        sta     D_0030
+        rts
+@L_8C89:
+        cmp     #$03
+        bne     @L_8C93
+        jsr     func_7200
+        inc     D_002F
+        rts
+@L_8C93:
+        jsr     func_8E18
+        ldx     D_0033
+        inc     D_0034,x
+        inc     D_0038,x
+        jsr     func_8CB1
+        jsr     func_8D2C
+        lda     #$00
+        sta     D_002E
+        sta     D_002F
+        lda     #$02
+        sta     D_002C
+        lda     #$40
+        sta     D_002D
+        rts
 ; stores $A2-$AB in D_0DEF-D_0DF8; reads D_0038 at D_0033 and sets D_007E, the colour func_854F stores in COLPF1, to $DA for 6-9, else $44
 ; below 6: writes value+1 pairs (a byte from D_9AD4+$24D, then that byte plus 1) from $0F92 leftwards, two bytes lower each step
 ; 6 or more: clamps the value to $12, then writes seven such pairs from D_9AD4+$265 less (value - 6) into D_0F86-D_0F93
@@ -1088,7 +1292,110 @@ func_8E44:
         dex
         bpl     @L_8E4C
         rts
-; @reference func_8E56
+; plays a tone sweep on POKEY channel 1 (AUDC1 $A8, a pure tone at volume 8) by the state in D_00CB: 1 calls func_8C28 until D_00CC counts to zero;
+; 2 clears HPOSP0-HPOSP3 and the POKEY registers, sets D_00CD and D_00CE to $35 and increments D_00C8; 3 raises AUDF1's divider D_00CE by 8 four times,
+; 4 lowers it back, then raises D_00CD by 4 and returns to 3 until D_00CD is $6D; 5 lowers D_00CD by 8 to $25; 6 counts D_00CF down from $80, then increments D_002C
+func_8E56:
+        lda     D_00CB
+        cmp     #$01
+        bne     @L_8E6A
+        lda     D_00CC
+        beq     @L_8E66
+        jsr     func_8C28
+        dec     D_00CC
+        rts
+@L_8E66:
+        inc     D_00CB
+        lda     D_00CB
+@L_8E6A:
+        cmp     #$02
+        bne     @L_8E91
+        ldx     #$03
+        lda     #$00
+@L_8E72:
+        sta     HPOSP0,x
+        dex
+        bpl     @L_8E72
+        lda     #$35
+        sta     gChannel1AudioFrequency_CE
+        sta     gChannel1AudioFrequency_CD
+        jsr     func_90F2
+        sta     D_00CF
+        sta     D_00C9
+        inc     D_00C8
+        lda     #$07
+        sta     D_00CA
+        lda     #$03
+        sta     D_00CB
+        bne     @L_8EA1
+@L_8E91:
+        cmp     #$03
+        beq     @L_8EA1
+        cmp     #$04
+        beq     @L_8EBA
+        cmp     #$05
+        beq     @L_8EDF
+        cmp     #$06
+        beq     @L_8EFC
+@L_8EA1:
+        lda     #$A8
+        sta     AUDC1
+        lda     gChannel1AudioFrequency_CE
+        sta     AUDF1
+        clc
+        adc     #$08
+        sta     gChannel1AudioFrequency_CE
+        inc     D_00CF
+        lda     D_00CF
+        cmp     #$04
+        bne     @L_8EFB
+        beq     @L_8EDC
+@L_8EBA:
+        lda     #$A8
+        sta     AUDC1
+        lda     gChannel1AudioFrequency_CE
+        sta     AUDF1
+        sec
+        sbc     #$08
+        sta     gChannel1AudioFrequency_CE
+        dec     D_00CF
+        bne     @L_8EFB
+        lda     gChannel1AudioFrequency_CD
+        cmp     #$6D
+        beq     @L_8EF9
+        clc
+        adc     #$04
+        sta     gChannel1AudioFrequency_CD
+        sta     gChannel1AudioFrequency_CE
+        lda     #$03
+@L_8EDC:
+        sta     D_00CB
+        rts
+@L_8EDF:
+        lda     #$A8
+        sta     AUDC1
+        lda     gChannel1AudioFrequency_CD
+        sta     AUDF1
+        sec
+        sbc     #$08
+        sta     gChannel1AudioFrequency_CD
+        cmp     #$25
+        bne     @L_8EFB
+        jsr     func_90F2
+        lda     #$80
+        sta     D_00CF
+@L_8EF9:
+        inc     D_00CB
+@L_8EFB:
+        rts
+@L_8EFC:
+        lda     D_00CF
+        bne     @L_8F03
+        inc     D_002C
+        rts
+@L_8F03:
+        dec     D_00CF
+        rts
 ; while D_00C8 is set, steps a 16-byte shape at page $23 offset D_0067 every eight calls (D_00CA counts down): step 0 copies it from D_9AD4+$B4,
 ; steps 1-14 store one byte from tables at D_9AD4+$C6 and D_9AD4+$3E3, step 15 copies D_9AD4+$166; after step 15 it clears the 16 bytes
 ; and D_00C8, then falls through to the rts at func_8F5E
@@ -1150,7 +1457,100 @@ func_8F06:
 ; shared return target
 func_8F5E:
         rts
-; @reference func_8F5F
+; with D_00DA zero, returns when D_00D0 is set and otherwise jumps to func_94B0; with D_00DA set, calls func_8FEA when D_00D0 is zero, counts D_00DB down every $3C calls of D_00DF,
+; or, when D_00DA reaches the D_9AD4+$3D0 entry for D_0038,x (clamped to $12), restores D_0008,x from D_9AD4+$13D, rewrites gFlags_AC,x and clears D_00DA, D_00D9 and D_00C2;
+; otherwise steps D_00DA every $18 calls, then stores $84 (D_00DA odd) or $0C (even) in D_0008,x for each gFlags_AC,x with bit 7 set; the bne after ldy #$84 always branches
+func_8F5F:
+        lda     D_00DA
+        beq     @L_8F7B
+        lda     D_00D0
+        bne     @L_8F6A
+        jsr     func_8FEA
+@L_8F6A:
+        lda     D_00DB
+        beq     @L_8F82
+        dec     D_00DF
+        bne     @L_8F78
+        lda     #$3C
+        sta     D_00DF
+        dec     D_00DB
+@L_8F78:
+        jmp     @L_8FD2
+@L_8F7B:
+        lda     D_00D0
+        bne     func_8F5E
+        jmp     func_94B0
+@L_8F82:
+        ldx     D_0033
+        lda     D_0038,x
+        cmp     #$13
+        bcc     @L_8F8C
+        lda     #$12
+@L_8F8C:
+        tax
+        lda     D_9AD4+$3D0,x
+        cmp     D_00DA
+        bne     @L_8FC6
+        ldx     #$03
+@L_8F96:
+        lda     gFlags_AC,x
+        bpl     @L_8F9F
+        lda     D_9AD4+$13D,x
+        sta     D_0008,x
+@L_8F9F:
+        dex
+        bpl     @L_8F96
+        ldx     #$03
+@L_8FA4:
+        lda     gFlags_AC,x
+        bpl     @L_8FBA
+        cmp     #$80
+        beq     @L_8FB2
+        and     #$BB
+        beq     @L_8FBA
+        bne     @L_8FB6
+@L_8FB2:
+        lda     #$00
+        beq     @L_8FB8
+@L_8FB6:
+        lda     #$02
+@L_8FB8:
+        sta     gFlags_AC,x
+@L_8FBA:
+        dex
+        bpl     @L_8FA4
+        lda     #$00
+        sta     D_00DA
+        sta     D_00D9
+        sta     D_00C2
+        rts
+@L_8FC6:
+        lda     D_00D9
+        bne     @L_8FD0
+        inc     D_00DA
+        lda     #$18
+        sta     D_00D9
+@L_8FD0:
+        dec     D_00D9
+@L_8FD2:
+        lda     D_00DA
+        lsr     a
+        bcc     @L_8FDB
+        ldy     #$84
+        bne     @L_8FDD
+@L_8FDB:
+        ldy     #$0C
+@L_8FDD:
+        ldx     #$03
+@L_8FDF:
+        lda     gFlags_AC,x
+        bpl     @L_8FE6
+        tya
+        sta     D_0008,x
+@L_8FE6:
+        dex
+        bpl     @L_8FDF
+        rts
 ; sweeps POKEY channel 2's divider D_00BF between $40 and $90 in steps of $10, first setting it to $90 when D_00C2 is zero
 ; D_00C0 is 1 while D_00BF rises and 2 while it falls; at each $90 the volume D_00C1 steps down, from 3 back to 4
 ; stores D_00BF in AUDF2 and falls through to func_903B with A = D_00C1 or $A0 (pure tone); each bne after a load or add always branches
@@ -1226,7 +1626,67 @@ func_903F:
         sta     AUDF2
         lda     #$A4
         bne     func_903B
-; @reference func_905C
+; lowers D_00C5 by 4 into AUDF1 and AUDF4 (AUDCTL $84, AUDC4 $A4), or every second call by 3 into AUDF1, AUDF3 and AUDF4 (AUDC3 and AUDC4 $A8),
+; then stores A in AUDC1 through func_90EE (the bne always branches); when D_00C5 reaches $10 it clears POKEY, AUDCTL, D_00C3 and D_0085, sets D_00C6 to $FF,
+; clears 16 bytes through gPointer_42, sets D_000F to $2A and PRIOR to $11, and turns the first of D_0008-D_000B that holds $DC into $0C, clearing the collision latches
+func_905C:
+        dec     D_00C4
+        beq     @L_907A
+        sec
+        lda     D_00C5
+        sbc     #$04
+        sta     D_00C5
+        cmp     #$10
+        beq     @L_9098
+        sta     AUDF1
+        sta     AUDF4
+        lda     #$84
+        sta     AUDCTL
+        lda     #$A4
+        bne     @L_9093
+@L_907A:
+        lda     #$02
+        sta     D_00C4
+        sec
+        lda     D_00C5
+        sbc     #$03
+        sta     D_00C5
+        sta     AUDF1
+        sta     AUDF3
+        sta     AUDF4
+        lda     #$A8
+        sta     AUDC3
+@L_9093:
+        sta     AUDC4
+        bne     func_90EE
+@L_9098:
+        jsr     func_90F2
+        sta     AUDCTL
+        sta     D_00C3
+        sta     D_0085
+        sty     D_00C6
+        ldy     #$0F
+@L_90A6:
+        sta     (gPointer_42),y
+        dey
+        bpl     @L_90A6
+        lda     #$2A
+        sta     D_000F
+        lda     #$11
+        sta     PRIOR
+        ldx     #$03
+@L_90B6:
+        lda     D_0008,x
+        cmp     #$DC
+        beq     @L_90C0
+        dex
+        bpl     @L_90B6
+        rts
+@L_90C0:
+        lda     #$0C
+        sta     D_0008,x
+        sta     HITCLR
+        rts
 ; steps a sound on POKEY channel 1 while D_00D2 is non-zero; returns at once when it is zero
 ; at step index D_00D3 of 6, clears D_00D2 and D_00D3 and jumps to func_90EE with A = 0 to silence AUDC1
 ; otherwise loads AUDF1 from D_9AD4+$237 (or D_9AD4+$23E when D_00D4 is non-zero), increments D_00D3 and falls through to func_90EE with A = $A4
@@ -1441,7 +1901,59 @@ func_9218:
         dec     gPointer_46
         sta     (gPointer_46),y
         rts
-; @reference func_9224
+; when the low two bits of gMissile3HorizontalPosition are 2 and the low three bits of D_0067 are 4, reads a row pointer from D_9290 (low bytes)
+; and D_9290+$19 (high bytes) at D_0067/8 - 4, and the byte in that row at gMissile3HorizontalPosition/4 - $0B; otherwise returns through func_928F
+; a byte of 1 is cleared, D_0076 set to 1 and func_935C called; then D_00D2 = 1 and D_00D3 = 0 start the channel 1 sound that func_90C8 steps,
+; D_0087 is set to 1 and D_00D4 toggles between 0 and 1 (the bne after lda #$01 always branches); it falls through to func_9277
+; any other byte jumps to func_92C2
+func_9224:
+        lda     gMissile3HorizontalPosition
+        and     #$03
+        cmp     #$02
+        bne     func_928F
+        lda     D_0067
+        and     #$07
+        cmp     #$04
+        bne     func_928F
+        lda     D_0067
+        lsr     a
+        lsr     a
+        lsr     a
+        sec
+        sbc     #$04
+        tay
+        lda     D_9290,y
+        sta     gPointer_5E
+        lda     D_9290+$19,y
+        sta     gPointerHi_5F
+        lda     gMissile3HorizontalPosition
+        lsr     a
+        lsr     a
+        sec
+        sbc     #$0B
+        tay
+        lda     (gPointer_5E),y
+        cmp     #$01
+        beq     @L_9258
+        jmp     func_92C2
+@L_9258:
+        sta     D_0076
+        lda     #$00
+        sta     (gPointer_5E),y
+        jsr     func_935C
+        lda     #$01
+        sta     D_00D2
+        sta     D_0087
+        lda     #$00
+        sta     D_00D3
+        lda     D_00D4
+        bne     @L_9273
+        lda     #$01
+        bne     @L_9275
+@L_9273:
+        lda     #$00
+@L_9275:
+        sta     D_00D4
 ; adds one to the 16-bit counter at D_003C+X and D_003E+X (X from D_0033), carrying into the high byte
 ; then sets D_002E to 1 when the high byte is non-zero and the low byte is 4 (260 if the high byte is 1); falls through to the rts at func_928F
 func_9277:
