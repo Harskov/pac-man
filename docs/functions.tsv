@@ -1,0 +1,118 @@
+name	label	purpose	evidence
+func_7000	core	reads the current player's stick, turns it into a direction (1 up, 2 down, 4 left, 8 right), and moves Pac-Man one or two steps when the maze is open that way; tests for a dot after each step	called from func_87D3; it touches no audio or display register
+func_7200	platform	the interlude after boards 2, 5, 9, 13 and 17: waits for each vertical blank itself, runs two scenes of 59 or 60 tune steps, then on every board resets the maze screen and its interrupts	it stores to the display register DLISTH at $724C
+func_73E3	audio	plays the interlude tune: every fifth call writes the next four-byte step to channels 1 and 2 and counts the step in D_231E	it stores to POKEY's AUDC1 at $73F8
+func_7411	core	adds the scroll speed D_2303 to D_2318 and, on a carry, runs on into func_741D, which scrolls the interlude's picture one step	called from func_7200; it touches no audio or display register
+func_741D	platform	scrolls the interlude's three character lines: writes the fine scroll HSCROL, and every fourth call moves the lines' addresses in the display list by D_2302	it stores to the display register HSCROL at $7426
+func_744A	core	the return the interlude's scroll and animation code shares	called from func_7411; it touches no audio or display register
+func_744B	core	advances an interlude figure's animation when its timer carries; X 0 is the figure drawn in characters, X 1 the one drawn in players	called from func_7200; it touches no audio or display register
+func_746A	core	stores A as the offset of the next picture's columns in D_231C and runs on into func_746D	called from func_7200; it touches no audio or display register
+func_746D	core	chooses how an interlude figure is redrawn: X 0 goes on to func_7470 (characters), any other X to func_74AD (players)	called from func_744B; it touches no audio or display register
+func_7470	core	copies the next picture of the interlude's character figure, D_230F columns of three characters, into the screen lines at $2400, $2450 and $24A0	called from func_7200; it touches no audio or display register
+func_74AC	core	the return the interlude's drawing code shares	called from func_744B, func_74AD; it touches no audio or display register
+func_74AD	core	copies the next picture of the interlude's player figure, gCount_2310 strips of gCount_2311 bytes, into the player pages from $2500 up	called from func_746D; it touches no audio or display register
+func_74F7	platform	moves the interlude's player figure: on each carry of its timer, changes D_2312 by D_2302 and writes the position of each strip, 8 apart, from HPOSP1 up	it stores to the display register HPOSP1 at $750F
+func_751C	platform	the interlude's display list interrupt: selects the character set at $7C00, colours players 1-3, and takes the four playfield colours from the scene's entries	its address is stored to the interrupt vector VDSLST
+CartridgeStart	platform	the cartridge's start routine: turns interrupts off, clears the high score, and runs on into func_8391	the cartridge's start vector (GOCART, $BFFE) points at it
+func_8391	platform	power-on and Reset: installs the vertical blank and keypad handlers, sets up the display and sound chips, clears the working RAM except the high score, and unpacks the maze and both character sets	it stores to the display register GRACTL at $83BA
+func_8497	platform	starts a game or the selection screen: clears the per-game state, sets up the maze screen when a game begins, then loops once per frame, calling the frame routine of the screen that is on	it stores to the display register CHBASE at $8519
+func_854F	platform	the maze screen's display list interrupt: at four lines of a frame, sets the character set and colours for the maze, then the colours for the bottom line, and clears the colours below it	its address is stored to the interrupt vector VDSLST
+func_85A2	platform	the selection screen's display list interrupt: switches between the title's, the BIOS's and the game's character sets at five lines of a frame	its address is stored to the interrupt vector VDSLST
+func_85CB	core	the exit the interrupt handlers share: pulls Y, X and A and returns from the interrupt	VerticalBlankDeferredHandler and KeyboardDeferredHandler jump to it, and func_85A2 falls through into it; it touches no audio or display register
+VerticalBlankDeferredHandler	platform	the deferred vertical blank: restarts the line count of the display list interrupts, clears D_004A to release the main loop, and counts D_004B up to $80 for the keypad handler	its address is stored to the interrupt vector VVBLKD
+KeyboardDeferredHandler	platform	the keypad handler: ignores a key that comes fewer than 10 vertical blanks after the last one; $0A changes the player count, $0B the starting board, $0C starts a game, $0D pauses, $0E resets	its address is stored to the interrupt vector VKYBDF
+func_8650	platform	points the display at a display list that shows nothing, while a screen is being set up	it stores to the display register DLISTH at $865B
+func_8665	audio	prepares the selection screen: clears the player and missile positions and the sound registers, and sets its display list, interrupt handler and four colours	it stores to POKEY's AUDF1 at $866C
+func_8696	core	clears the second player's label and both scores on the score lines and runs on into func_86A6	called from func_8497, func_8719; it touches no audio or display register
+func_86A6	core	writes the label 1UP and the score 00 for player one	called from func_86B2; it touches no audio or display register
+func_86B2	core	clears both scores and writes the labels 1UP and 2UP and a score of 00 for each player	called from func_8497, func_8719; it touches no audio or display register
+func_86CC	core	unpacks a character set: each byte names one of 63 pixel rows and how often, one to four times, to store it	called from func_8391; it touches no audio or display register
+func_8700	core	reads the next packed byte and runs on into func_8702	called from func_8391; it touches no audio or display register
+func_8702	core	moves the source pointer gPointer_44 on by one byte	called from func_8391, func_86CC; it touches no audio or display register
+func_8708	core	the return the unpacking code shares	called from func_86CC, func_8702; it touches no audio or display register
+func_8709	core	stores A through gPointer_46 and moves that pointer on by one byte	called from func_8391, func_86CC; it touches no audio or display register
+func_8712	core	returns the high four bits of the packed byte as a character code	called from func_8391; it touches no audio or display register
+func_8719	core	runs a frame of the selection screen: builds it once, after a wait of 255 frames when a game has just ended, then rewrites the player count, the starting board's symbol and the prompts	called from func_8497; it touches no audio or display register
+func_87D3	audio	runs a frame of a game: start tune, pause after a lost life, contacts with ghosts and the bonus, then sounds, drawing and movement	it stores to POKEY's AUDC1 at $881F
+func_8A33	platform	what follows a lost life: changes players and mazes in a two-player game, puts the characters back at their starts, or shows GAME OVER and returns to the selection screen	it stores to the display register COLPF3 at $8B08
+func_8B23	core	copies a player's six-digit score over the high score when it is greater	called from func_8497; it touches no audio or display register
+func_8B45	core	calls func_8B54 for each ghost and Pac-Man that is on the row of the side passage	called from func_8497; it touches no audio or display register
+func_8B54	core	cuts a character off at the edges of the screen inside the side passage and moves it to the other side when it has left	called from func_8B45; it touches no audio or display register
+func_8BB9	audio	plays the extra life's sound on channel 4: a note struck every 11 frames that dies away, for 120 frames	it stores to POKEY's AUDC4 at $8BD4
+func_8BEC	audio	plays the sound of a taken bonus on channel 1: falls, holds for a few frames, then rises	it stores to POKEY's AUDC1 at $8C24
+func_8C28	core	flips D_008D every 16 frames; func_96FC chooses between two lower edges of the ghosts by it	called from func_87D3, func_8E56; it touches no audio or display register
+func_8C3B	platform	what follows a cleared board: silence for 64 frames, the maze flashes between $0C and $86, func_7200 runs, and the next board is set up	it stores to the display register HPOSP0 at $8C55
+func_8CB1	core	writes READY! on the message line, chooses the colour D_007E of one part of the bonus symbols, and draws up to seven board symbols on the bottom line	called from func_87D3, func_8A33, func_8C3B; it touches no audio or display register
+func_8D2C	core	draws the ghosts and Pac-Man, takes one life from the reserve, and runs on into func_8D36	called from func_87D3, func_8A33, func_8C3B; it touches no audio or display register
+func_8D36	core	draws up to three reserve lives on the bottom line	called from func_8E18, func_935C; it touches no audio or display register
+func_8D63	core	clears the second and third life symbols (func_8D36 passes 0 in X)	called from func_8D36; it touches no audio or display register
+func_8D66	core	clears the third life symbol (func_8D36 passes 0 in X)	called from func_8D36; it touches no audio or display register
+func_8D6A	core	clears the message line, 14 characters	called from func_87D3; it touches no audio or display register
+func_8D75	core	blinks the label above the score of the player whose turn it is, 16 frames on and 16 off	called from func_87D3; it touches no audio or display register
+func_8D93	core	loads the characters of 2UP and runs on into func_8D99	called from func_86B2, func_87D3, func_8A33; it touches no audio or display register
+func_8D99	core	writes three characters to the place of the second player's label	called from func_8D75; it touches no audio or display register
+func_8DA3	core	shows or blanks the first player's label by D_00D8	called from func_8D75; it touches no audio or display register
+func_8DAB	core	loads the characters of 1UP and runs on into func_8DB1	called from func_86A6, func_87D3, func_8A33; it touches no audio or display register
+func_8DB1	core	writes three characters to the place of the first player's label	called from func_8DA3; it touches no audio or display register
+func_8DBA	core	the return the label code shares	called from func_8D75; it touches no audio or display register
+func_8DBB	core	puts everything at its start for a new life or board: clears the characters' pictures and the state from $005E up, and loads the colours, the speeds, the positions and the ghosts' waiting times	called from func_7200, func_8497, func_8A33; it touches no audio or display register
+func_8E07	core	sets up a new game: three lives and the chosen starting board for both players, and runs on into func_8E18	called from func_8497; it touches no audio or display register
+func_8E18	core	copies a full maze to the screen, draws the lives, chooses the ghosts' waiting times from the board number, and runs on into func_8E34	called from func_8C3B; it touches no audio or display register
+func_8E34	core	marks all four large dots as present, clears a player's dot and bonus counts, and silences the sound	called from func_8E07; it touches no audio or display register
+func_8E44	core	loads the waiting times of the three ghosts in the enclosure from entry Y of the table, at most entry 3	called from func_8DBB, func_8E18; it touches no audio or display register
+func_8E56	audio	runs the loss of a life and its sound: 96 frames with the ghosts still shown, then a tone on channel 1 that wobbles downward and ends in a quick rise, and a silence	it stores to POKEY's AUDC1 at $8EA3
+func_8F06	core	draws the steps of Pac-Man's disappearance, one every eight frames	called from func_87D3; it touches no audio or display register
+func_8F5E	core	the return that func_8F06 and func_8F5F share	called from func_8F06, func_8F5F; it touches no audio or display register
+func_8F5F	core	times the vulnerable state that a large dot starts: counts its seconds, then the blue and white phases, and returns the ghosts to their colours; chooses the tone on channel 2	called from func_87D3; it touches no audio or display register
+func_8FEA	audio	plays the vulnerable state's tone on channel 2: the divider moves between $40 and $90 in steps of $10, at volume 5 for the first sweep, then at 4 and 3 in turn	it stores to POKEY's AUDF2 at $9034
+func_903B	audio	writes A to AUDC2	it stores to POKEY's AUDC2 at $903B
+func_903F	audio	plays the tone of a caught ghost's return on channel 2: the divider runs from $0D to $17 and starts again	it stores to POKEY's AUDF2 at $9055
+func_905C	audio	plays the sound of a caught ghost on channels 1, 3 and 4 while everything else stands still, then removes the points and restores the colours	it stores to POKEY's AUDC3 at $9090
+func_90C8	audio	plays the sound of a small dot on channel 1, six frames, from one of two tables in turn	it stores to POKEY's AUDF1 at $90E9
+func_90EE	audio	writes A to AUDC1	it stores to POKEY's AUDC1 at $90EE
+func_90F1	core	the return that func_90C8 and func_90EE share	called from func_90C8; it touches no audio or display register
+func_90F2	audio	silences the sound: clears the frequency and control registers of all four channels	it stores to POKEY's AUDF1 at $90F6
+func_90FD	core	clears the missile page and the four player pages	called from func_7200, func_8DBB; it touches no audio or display register
+func_9104	core	stores A over the missile page and the four player pages, from offset X to the end	called from func_90FD; it touches no audio or display register
+func_9117	core	loads the colour shadows of the maze screen: four ghosts, then walls, text, background and Pac-Man	called from func_8DBB; it touches no audio or display register
+func_9122	core	copies the full maze from $0800 to the screen at $0C00	called from func_8497, func_8E18; it touches no audio or display register
+func_9140	core	saves the maze on the screen as player one's at $1000	called from func_8497, func_8A33; it touches no audio or display register
+func_915E	core	saves the maze on the screen as player two's at $1400	called from func_8497, func_8A33; it touches no audio or display register
+func_917C	platform	draws Pac-Man with the four missiles side by side, in the shape for his direction and the step of his mouth	it stores to the display register HPOSM0 at $91FF
+func_920F	core	clears the two lines below a character's 16-line picture and runs on into func_9218	called from func_87D3, func_96FC; it touches no audio or display register
+func_9218	core	clears the two lines above a character's picture	called from func_8F06; it touches no audio or display register
+func_9224	core	when Pac-Man stands at the centre of a cell, looks at the cell's character: takes a small dot, adds 10 points and starts its sound, or goes on to func_92C2	called from func_7000; it touches no audio or display register
+func_9277	core	counts a dot taken by the current player and sets D_002E, the board is cleared, at 260	called from func_92C2; it touches no audio or display register
+func_928F	core	the return the dot code shares	called from func_9224, func_9277, func_92C2; it touches no audio or display register
+func_92C2	core	takes a large dot when Pac-Man stands on one that is still there: adds 50 points, makes every ghost that is not caught vulnerable, and reverses each of those that is not on its way out of the enclosure	called from func_9224; it touches no audio or display register
+func_935C	core	adds the points in D_0072 to the current player's score, digit by digit in decimal, and gives an extra life when the score reaches 10,000	called from func_87D3, func_9224, func_92C2; it touches no audio or display register
+func_93CF	core	returns the open directions at a crossing for Pac-Man or a ghost, and 0 away from the crossings; leaves out up for a dangerous ghost at four of them	called from func_7000, func_9972, func_99B1; it touches no audio or display register
+func_94B0	audio	plays the background tone on channel 2: the divider moves between about $28 and $40, faster as the board's dots run out	it stores to POKEY's AUDC2 at $94F3
+func_94F7	core	blinks the large dots: shows them at one frame in 16 and clears them 8 frames later	called from func_87D3; it touches no audio or display register
+func_9502	core	writes the large-dot character at each of the four places whose dot is still there	called from func_8A33, func_94F7; it touches no audio or display register
+func_9529	core	clears the first three large-dot places and runs on into func_9534 for the fourth	called from func_94F7; it touches no audio or display register
+func_9534	core	writes Y to the place of the fourth large dot	called from func_9502; it touches no audio or display register
+func_9538	core	shows the bonus when the current player has taken 80 dots, and again at 160, and removes it when its time has run out; also removes the points shown for a taken bonus	called from func_87D3; it touches no audio or display register
+func_95A8	core	moves the caught ghosts home and the ghosts that are on their way out of the enclosure, and plays the return tone while a caught ghost is in the maze	called from func_87D3; it touches no audio or display register
+func_9633	core	moves a ghost up and out of the enclosure, and puts it in the maze when it has reached the row above the door	called from func_95A8, func_9667, func_9671; it touches no audio or display register
+func_964E	core	sets a ghost's direction to A and moves it: a caught ghost through func_99B1, any other by one step	called from func_966D, func_9677, func_967B; it touches no audio or display register
+func_965B	core	ends a caught ghost's return: clears its caught and vulnerable marks and restores its colour	called from func_967B; it touches no audio or display register
+func_9667	core	moves the third ghost right to the centre column, then up through func_9633	called from func_95A8, func_96AB; it touches no audio or display register
+func_966D	core	moves a ghost one step to the right through func_964E	called from func_967B; it touches no audio or display register
+func_9671	core	moves the fourth ghost left to the centre column, then up through func_9633	called from func_95A8, func_96AB; it touches no audio or display register
+func_9677	core	moves a ghost one step to the left through func_964E	called from func_967B; it touches no audio or display register
+func_967B	core	moves a caught ghost from the door down into the enclosure and, for the third and fourth ghost, sideways to its own place	called from func_95A8; it touches no audio or display register
+func_96AB	core	moves the ghosts that wait in the enclosure: up and down while a ghost's waiting time lasts, then out	called from func_87D3; it touches no audio or display register
+func_96DC	core	moves a waiting ghost two steps up or down and turns it at either end	called from func_96AB; it touches no audio or display register
+func_96FC	platform	draws the four ghosts with the four players: the body by direction, or the vulnerable shape, or the eyes alone	it stores to the display register HPOSP0 at $9762
+func_9786	core	compares the keys pressed on the selection screen with the sequence 7, 2, 2, 6, 2, 6 and shows the author's credit in place of the start prompt when it is complete	called from func_8719; it touches no audio or display register
+func_97B4	core	chooses a ghost's direction at a crossing: never back, first along the axis on which its target is further away; a vulnerable ghost chooses away from its target	called from func_9972, func_99B1; it touches no audio or display register
+func_985B	core	counts the seconds of a life and changes the ghosts between heading for their corners and chasing Pac-Man; reverses the dangerous ghosts when a chase begins	called from func_87D3; it touches no audio or display register
+func_98CD	core	chooses the speed group from the board number: board 1, boards 2 to 4, 5 to 21, or 22 and later	called from func_8DBB; it touches no audio or display register
+func_98E3	core	moves Pac-Man or a ghost one step in its direction: one line up or down, or one position left or right every second time; ghosts stand still while a life is being lost	called from func_7000, func_964E, func_96DC; it touches no audio or display register
+func_9921	core	chooses the dangerous ghosts' speed and the background tone's step from the number of dots taken	called from func_87D3; it touches no audio or display register
+func_9972	core	moves a dangerous or vulnerable ghost in the maze for one frame, choosing its direction at each crossing	called from func_87D3; it touches no audio or display register
+func_99B1	core	moves a caught ghost toward its target for one frame, two steps at most	called from func_95A8, func_964E; it touches no audio or display register
+func_99D6	core	loads speed entry Y as a size and a sign and runs on into func_99E2	called from func_7000, func_9972; it touches no audio or display register
+func_99E2	core	adds a speed to a character's accumulator and returns how many steps it takes this frame: one, two, or none when the speed is negative and the accumulator overflows	called from func_99B1, func_99D6; it touches no audio or display register
+func_9A06	core	renews one ghost's target every second frame, the four in turn: Pac-Man, a point ahead of him, a point past him, or, close to him, a random height; or the ghost's corner	called from func_87D3; it touches no audio or display register
