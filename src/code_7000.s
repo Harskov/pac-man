@@ -1,6 +1,6 @@
-; reads the two potentiometer shadows of the controller D_0033 selects (D_0011,x and D_0012,x); a reading of $A0 or more,
-; or below $40, sets the axis bytes D_00EA-D_00ED and bits of D_00EF; then picks a direction code (1, 2, 4, 8 or 0) into
-; D_008A and D_00EE, and repeats func_93CF, func_98E3 and func_9224 D_00E5+1 times
+; moves Pac-Man by the stick of the player in D_0033; D_008A is the direction asked for (1 up, 2 down, 4 left, 8 right). On a diagonal the
+; axis pushed further by about 5 wins; nearer than that, the direction not asked for last time (D_00EE) is taken, so the two alternate.
+; Each step func_99D6 grants may reverse anywhere, turns only where func_93CF has the direction open, and ends with the dot test
 func_7000:
         lda     D_0033
         asl     a

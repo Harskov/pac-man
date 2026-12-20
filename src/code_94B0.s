@@ -158,10 +158,9 @@ func_9538:
         dec     D_007C
 @L_95A7:
         rts
-; for X = 3 down to 0, skips an entry whose gFlags_AC,x is $44, has bit 6 clear or whose X equals D_00C6, and counts the rest in D_00D0;
-; at position $7C,$64 an entry with D_006D,x of 1 gets 4 there (D_0063,x is $64, so the bne is always taken), any other gets gFlags_AC,x $44;
-; elsewhere D_00A0,x/D_00A4,x get $7C/$64 and func_99B1 runs; a zero count clears gChannel2AudioFrequency, else with D_00C3 clear func_903F runs;
-; then for each X with bit 2 of gFlags_AC,x set, calls func_967B when bit 6 is set, else on every fourth D_00DE func_9671 (X 3), func_9667 (X 2) or func_9633
+; moves the caught ghosts in the maze (flags $42) to $7C,$64 above the enclosure's door, where $44 starts the way down; one that gets there going
+; up is turned left first. D_00D0 counts them, and the return tone plays while it is not 0; D_00C6 is the ghost whose points are shown.
+; Then moves the ghosts inside (bit 2): a caught one down through func_967B, one on its way out on every fourth frame
 func_95A8:
         lda     #$00
         sta     D_00D0

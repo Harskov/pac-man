@@ -1,6 +1,6 @@
-; tests the bits 0-3 of D_003A,x (X = D_0033) for the four positions D_0067 $3C or $A4 by gMissile3HorizontalPosition $3A or $BE;
-; with no match jumps to func_928F, else clears that bit, clears the byte at (gPointer_5E),y, sets digit D_0076 to 5 and adds it
-; with func_935C, sets D_00DB from D_0038,x (at most $12), sets bit 7 of gFlags_AC,x where bit 6 is clear, then jumps to func_9277
+; takes a large dot when Pac-Man stands on one whose bit in D_003A,x is still set: bit 0 upper left, 1 upper right, 2 lower left, 3 lower right.
+; It adds 50 points and starts the vulnerable state (D_00DA, with the board's seconds in D_00DB): a ghost not caught gets bit 7 and, unless it is
+; on its way out (bit 2), the opposite direction from D_9AD4+$3C7; the beq after and #$3B never branches, since bit 7 was just set
 func_92C2:
         sty     D_00E4
         ldx     D_0033

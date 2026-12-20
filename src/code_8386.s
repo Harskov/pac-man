@@ -968,11 +968,9 @@ func_87D3:
         dex
         bpl     @L_8A2C
         rts
-; with D_002B non-zero: counts D_002D down to zero, then copies D_1000-D_13FF (D_002B 1) or D_1400-D_17FF (D_002B 2) into D_0C00-D_0FFF,
-; sets D_0033 to 0 or 1 and D_002B to 3; with D_002B zero and D_0022 set, copies D_0C00-D_0FFF out through func_9140 or func_915E, sets D_002D
-; to $30 and D_002B to 2 or 1 (probably a switch between two players). When D_0034,x for X = D_0033 is zero, the function writes $AC-$B9 to
-; D_0DED-D_0DFA and $44 to D_000F and COLPF3. If D_002B is then zero, it sets D_0021 to 3 before the final jump to func_9502.
-; each bne after an immediate load is a branch-always
+; follows a lost life by the stage in D_002B: 0 starts the next life or, in a two-player game (D_0022) with lives left for the other player,
+; saves the maze and sets 1 or 2; these wait 48 calls, then load the maze of player one ($1000) or two ($1400); 3 starts that player's life.
+; A player without lives gets GAME OVER on the message line, and D_0021 is set to 3 when no change of players follows
 func_8A33:
         jsr     func_9502
         lda     D_002B
@@ -1285,9 +1283,9 @@ func_8C28:
         inc     D_008D
 @L_8C3A:
         rts
-; steps a sequence by D_002F, one stage per call: 0 silences POKEY and waits $40 calls; 1 clears HPOSP0-HPOSP3, sets D_000C to $0C and waits $10;
-; 2 alternates D_000C between $0C and $86 every $10 calls, seven times; 3 calls func_7200; 4 bumps D_0034 and D_0038 at D_0033,
-; redraws through func_8E18, func_8CB1 and func_8D2C, clears D_002E and D_002F and sets D_002C to 2 and D_002D to $40
+; follows a cleared board by the stage in D_002F: 0 silences the sound and waits; 1 removes the ghosts; 2 sets D_000C to $86 and $0C in turn,
+; six times, 17 calls apart; 3 calls func_7200; 4 sets up the next board. The life added in stage 4 is the one func_8D2C takes when it draws
+; the characters; D_002C 2 and D_002D $40 keep READY! on the screen for 64 calls
 func_8C3B:
         lda     D_002F
         bne     @L_8C49
@@ -1631,9 +1629,9 @@ func_8E44:
         dex
         bpl     @L_8E4C
         rts
-; plays a tone sweep on POKEY channel 1 (AUDC1 $A8, a pure tone at volume 8) by the state in D_00CB: 1 calls func_8C28 until D_00CC counts to zero;
-; 2 clears HPOSP0-HPOSP3 and the POKEY registers, sets D_00CD and D_00CE to $35 and increments D_00C8; 3 raises AUDF1's divider D_00CE by 8 four times,
-; 4 lowers it back, then raises D_00CD by 4 and returns to 3 until D_00CD is $6D; 5 lowers D_00CD by 8 to $25; 6 counts D_00CF down from $80, then increments D_002C
+; runs the loss of a life by the stage in D_00CB: 1 waits with the ghosts still shown; 2 removes them and sets D_00C8, which starts func_8F06;
+; 3 and 4 raise and lower AUDF1 by 8, four calls each, from a start 4 higher every time (a larger divider is a lower tone); 5 lowers it from
+; $6D to $2D; 6 waits 128 calls, then sets D_002C to 1 for func_8A33
 func_8E56:
         lda     D_00CB
         cmp     #$01
@@ -1796,9 +1794,9 @@ func_8F06:
 ; shared return target
 func_8F5E:
         rts
-; with D_00DA zero, returns when D_00D0 is set and otherwise jumps to func_94B0; with D_00DA set, calls func_8FEA when D_00D0 is zero, counts D_00DB down every $3C calls of D_00DF,
-; or, when D_00DA reaches the D_9AD4+$3D0 entry for D_0038,x (clamped to $12), restores D_0008,x from D_9AD4+$13D, rewrites gFlags_AC,x and clears D_00DA, D_00D9 and D_00C2;
-; otherwise steps D_00DA every $18 calls, then stores $84 (D_00DA odd) or $0C (even) in D_0008,x for each gFlags_AC,x with bit 7 set; the bne after ldy #$84 always branches
+; times the vulnerable state, on while D_00DA is not 0: D_00DB seconds of 60 calls, then D_00DA steps every 24 calls, odd for blue ($84) and even
+; for white ($0C), up to the board's entry at D_9AD4+$3D0, where the ghosts get their colours back (the beq after and #$BB never branches:
+; bit 7 is still set). Channel 2 plays func_8FEA in this state and func_94B0 outside it, and neither while D_00D0 counts a caught ghost
 func_8F5F:
         lda     D_00DA
         beq     @L_8F7B
@@ -1965,9 +1963,9 @@ func_903F:
         sta     AUDF2
         lda     #$A4
         bne     func_903B
-; lowers D_00C5 by 4 into AUDF1 and AUDF4 (AUDCTL $84, AUDC4 $A4), or every second call by 3 into AUDF1, AUDF3 and AUDF4 (AUDC3 and AUDC4 $A8),
-; then stores A in AUDC1 through func_90EE (the bne always branches); when D_00C5 reaches $10 it clears POKEY, AUDCTL, D_00C3 and D_0085, sets D_00C6 to $FF,
-; clears 16 bytes through gPointer_42, sets D_000F to $2A and PRIOR to $11, and turns the first of D_0008-D_000B that holds $DC into $0C, clearing the collision latches
+; plays a caught ghost's sound while nothing moves: the divider D_00C5 falls by 4 and 3 in turn, so the tone rises. At $10 the function silences
+; POKEY, clears the player's part of the points' picture (gPointer_42), gives Pac-Man's colour (D_000F) and PRIOR their values in play again,
+; and changes the ghost drawn in the points' colour $DC to $0C
 func_905C:
         dec     D_00C4
         beq     @L_907A
@@ -2240,11 +2238,9 @@ func_9218:
         dec     gPointer_46
         sta     (gPointer_46),y
         rts
-; when the low two bits of gMissile3HorizontalPosition are 2 and the low three bits of D_0067 are 4, reads a row pointer from D_9290 (low bytes)
-; and D_9290+$19 (high bytes) at D_0067/8 - 4, and the byte in that row at gMissile3HorizontalPosition/4 - $0B; otherwise returns through func_928F
-; a byte of 1 is cleared, D_0076 set to 1 and func_935C called; then D_00D2 = 1 and D_00D3 = 0 start the channel 1 sound that func_90C8 steps,
-; D_0087 is set to 1 and D_00D4 toggles between 0 and 1 (the bne after lda #$01 always branches); it falls through to func_9277
-; any other byte jumps to func_92C2
+; takes a small dot (character 1) when Pac-Man stands at the centre of a cell; D_9290 has the low bytes of the screen rows' addresses and
+; D_9290+$19 the high bytes. The dot adds 1 to the tens digit (D_0076), makes Pac-Man wait one call (D_0087) and starts the sound of
+; func_90C8, whose two tables take turns by D_00D4; func_9277 below counts it. Any other character goes to func_92C2
 func_9224:
         lda     gMissile3HorizontalPosition
         and     #$03

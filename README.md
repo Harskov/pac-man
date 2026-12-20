@@ -30,14 +30,14 @@ with AI assistance, and accepted only when the pinned toolchain rebuilt it to ma
 | Milestone | Status | Exit judged on |
 |---|---|---|
 | M1 Contributable | done | public-build.json ok=True; matched outside their unit: 0 |
-| M2 Identified | current | name pass closed: True; unlabelled game functions: 0; review pending: 9 |
+| M2 Identified | done | name pass closed: True; unlabelled game functions: 0; review pending: 0 |
 | M3 Platform boundary | done | 16/16 platform functions matched; PLATFORM.md present |
 | M4 Core | done | 87/87 core functions matched; FORMATS.md present |
 | M5 Gameplay | done | 0/0 gameplay functions matched (no function carries the label) |
 | M6 Complete | done | 117/117 game functions matched; check ok=True |
 | M7 Documented | done | docs.py check ok on the tree as it stands; last recorded ok=True (2026-12-20T04:35:03Z) |
 | M8 Behaviour-verified | not required | last behaviour compare ok=None at never |
-| M9 Reverse-engineered | later | names without checked evidence: 0; matches since the last name pass: 11; named types with two layouts: 0 |
+| M9 Reverse-engineered | current | names without checked evidence: 0; matches since the last name pass: 11; named types with two layouts: 0 |
 | M10 Designed | later | GAME-DESIGN-DOCUMENT.md Draft; gdd.py check ok=True; written at 115 of 117 game functions matched; last name pass 2026-12-17T19:14:27Z; now 117 of 117 game functions matched; last name pass 2026-12-17T19:14:27Z |
 
 The milestones and why they come in this order: [ROADMAP.md](ROADMAP.md).
