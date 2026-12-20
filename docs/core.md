@@ -48,8 +48,8 @@ column, and `func_9633` takes a ghost up until it is above the door.
 **How a ghost chooses.** `func_9A06` writes each ghost's target to `D_00A0` (horizontal) and `D_00A4` (vertical). While
 `D_00E7` is 0 a dangerous ghost's target is its corner. While it is 1 the first ghost's target is Pac-Man, the second's
 is a point 24 positions ahead of him, the third's is worked out from its own distance to him, and the fourth's is
-Pac-Man until it comes within 80 of him on both axes; then its vertical target is a byte of the program picked with
-`RANDOM`. A vulnerable ghost's target is always Pac-Man. At a crossing `func_97B4` compares the distances on the two
+Pac-Man until it comes within 80 of him on both axes; then its horizontal target is a
+number from `RANDOM`, and its vertical target is the byte of the program that this number picks. A vulnerable ghost's target is always Pac-Man. At a crossing `func_97B4` compares the distances on the two
 axes. It takes the open direction that shortens the longer one, then the one that shortens the other, and otherwise the
 first open turn in the order up, down, left, right; it goes straight on only when there is no turn. It never reverses.
 For a vulnerable ghost it swaps toward and away.
@@ -97,7 +97,7 @@ clears the pages of the characters' pictures.
 
 - `func_7000` sets `D_0086` to 2 when Pac-Man turns a corner, and `func_8391` writes `D_0025`. Nothing in the source
   reads either.
-- The fourth ghost's random target reads the program's own bytes from `CartridgeStart` on. The code does not say whether
+- The fourth ghost's random vertical target reads the program's own bytes from `CartridgeStart` on. The code does not say whether
   that was meant as a source of chance or stands for a table that was dropped.
 
 ## Evidence

@@ -4,9 +4,9 @@
 |---|---|
 | **Document** | Game Design Document (GDD), retrospective |
 | **Game** | Pac-Man (Atari 5200) |
-| **Version** | 0.3, 2026-12-19 |
-| **Status** | Draft |
-| **Coverage** | 115 of 117 game functions matched; last name pass 2026-12-17T19:14:27Z |
+| **Version** | 1.0, 2026-12-20 |
+| **Status** | Final |
+| **Coverage** | 117 of 117 game functions matched; last name pass 2026-12-20T05:50:20Z |
 | **Source of truth** | The matched source in `src/` and the original's records. Where this document and the source disagree, the source wins |
 
 | Version | Date | Change |
@@ -14,6 +14,7 @@
 | 0.1 | 2026-12-17 | Skeleton |
 | 0.2 | 2026-12-17 | Records the opening maze, eight difficulty choices, scoring, contact tests and changes of turn on the Atari 5200. |
 | 0.3 | 2026-12-19 | Covers the whole game: board progression, speeds, the ghosts' rules and schedule, bonuses, interludes, sounds and late-board behaviour |
+| 1.0 | 2026-12-20 | All 117 functions are matched. One row for every board in the beat chart, the second player's first life, the pause during an interlude, the empty middle of the maze and more unused content |
 
 **Contents.** [1 About this document](#1-about-this-document) · [2 One-page design](#2-one-page-design) ·
 [3 Game concept](#3-game-concept) · [4 Core gameplay](#4-core-gameplay) · [5 Player character and controls](#5-player-character-and-controls) ·
@@ -41,15 +42,19 @@ Each claim uses one of four labels.
 
 **Derived.** Durations in seconds assume 60 frames per second and one pass of the game loop per frame. The code's own second counters count 60 passes (`func_985B`, `func_8F5F`).
 
-Two functions, `func_87D3` (the play loop) and `func_7200` (the interludes), still have reference lines in the source. Statements about them come from the original's instructions at those addresses. A board is one filling of the maze; board 1 is the first of the default game. The diagram is Mermaid source and has not been rendered. The document reproduces no artwork. It says where the game credits its author and gives no name.
+Every function of the cartridge is matched, so each rule below can be read in `src/`. A board is one filling of the maze; board 1 is the first of the default game. The diagram is Mermaid source and has not been rendered. The document reproduces no artwork. It says where the game credits its author and gives no name.
 
 **Companion pages.**
 
 | Subject | Page |
 |---|---|
-| Boot, code structure | ARCHITECTURE.md (not written yet) |
-| Terms | GLOSSARY.md (not written yet) |
-| Each function's purpose | functions.tsv (not written yet) |
+| Boot, the main loop, a frame of play | [ARCHITECTURE.md](../ARCHITECTURE.md) |
+| Moves, scoring and the ghosts' states in the code | [core.md](../core.md) |
+| The sounds in the code | [audio.md](../audio.md) |
+| Display, keypad, what a port replaces | [platform.md](../platform.md) |
+| How the maze, the tables and the interludes are stored | [FORMATS.md](../../FORMATS.md) |
+| Terms | [GLOSSARY.md](../GLOSSARY.md) |
+| Each function's purpose | [functions.tsv](../functions.tsv) |
 
 ---
 
@@ -101,7 +106,7 @@ Pac-Man is a maze chase for one or two alternating players. A small dot pays 10 
 
 ### 3.2 Description
 
-You start below the centre of the maze, already moving left. You hold the stick toward the corridor you want, and Pac-Man takes it when he reaches the opening. A ghost is loose above the enclosure in the middle, and three more come out one after another. For the first seconds the ghosts head for the corners. Then they turn around and come for you. You reach a large dot, the ghosts turn blue and reverse, and you have a few seconds to catch them. Each one you catch freezes the game for a moment while the points show, and its eyes travel back to the enclosure. A bonus appears below the enclosure and leaves after about seven seconds. You slip through the passage at the side and come out on the other edge, while the ghosts behind you slow to a crawl in it. You take the last dot, the maze flashes blue and white, and it fills again.
+You start below the centre of the maze, already moving left. You hold the stick toward the corridor you want, and Pac-Man takes it when he reaches the opening. A ghost is loose above the enclosure in the middle, and three more come out one after another. For the first seconds the ghosts head for the corners. Then they turn around and come for you. You reach a large dot, the ghosts turn blue and reverse, and you have a few seconds to catch them. Each one you catch freezes the game for a moment while the points show, and its eyes travel back to the enclosure. A bonus appears below the enclosure and leaves after seven and a half seconds. You slip through the passage at the side and come out on the other edge, while the ghosts behind you drop to about half their speed in it. You take the last dot, the maze flashes blue and white, and it fills again.
 
 ### 3.3 Key features
 
@@ -149,8 +154,8 @@ The stick asks for a direction and the maze decides when it is taken. Pac-Man ha
 | Stick | In play | Asks for a direction. Player one uses the first controller, player two the second. |
 | Player key ($0A) | Selection | Switches between one and two players. |
 | Game Level key ($0B) | Selection | Steps through the eight starting boards (§10.1). |
-| Start ($0C) | Any time | Starts a new game, also from the middle of one. |
-| Pause ($0D) | In play | Stops the game and the sound. The same key continues. |
+| Start ($0C) | Any time | Starts a new game, also from the middle of one or from a pause. |
+| Pause ($0D) | In play | Stops the game and the sound. The same key continues. During an interlude the key does nothing. |
 | Reset ($0E) | Any time | Returns to the selection screen and clears both choices. The high score stays. |
 
 The codes are the values `KeyboardDeferredHandler` compares. A key counts only when at least 10 vertical blanks have passed since the last key of any kind, and an early key starts the wait again.
@@ -191,9 +196,11 @@ A game starts with three lives; two are in reserve once the first is in play. Th
 
 Two players alternate after every lost life while both have lives. The game stores one player's maze and loads the other's, so each finds their own dots as they left them. Each has their own board number, score, extra life and bonus count. When one player has lost the last life, “GAME OVER” shows for 49 frames and the other plays on alone.
 
+The second player's first life begins when the first player has lost one. It therefore uses the long release times of a life after a loss (§6.5), and the second player never meets the short ones on the starting board.
+
 ### 6.3 The vulnerable time
 
-A large dot makes every ghost vulnerable except those that are only eyes. Ghosts still waiting in the enclosure are included. The ghosts outside reverse, turn blue and slow down, and they choose the directions that lead away from Pac-Man. Near the end they switch between white and blue every 24 frames. On boards 5, 7, 8, 9, 12, 13, 15, 16 and 18 that is a single white period.
+A large dot makes every ghost vulnerable except those that are only eyes. Ghosts still waiting in the enclosure are included. The ghosts outside reverse, turn blue and slow down, and they choose the directions that lead away from Pac-Man. Near the end they switch between white and blue every 24 frames. On boards 5, 7, 8, 9, 12, 13, 15, 16 and 18 that is a single white period, then one blue frame. A second large dot starts the time again from the beginning.
 
 Catching a ghost stops everything for 33 frames while the points show where the two met. Every timer stops with it. The ghost's eyes then return to the enclosure at two steps per frame, and the ghost comes out again in its usual colour, dangerous while the others are still vulnerable.
 
@@ -207,7 +214,7 @@ Catching a ghost stops everything for 33 frames while the points show where the 
 | 6 | 470 | 13 | 86 | | |
 | 7 | 146 | 14 | 302 | | |
 
-**Derived.** Frames = 60 × seconds + 24 × (last phase − 1) − 22. The seconds are the board's entry at `D_9AD4` offset $153 and the last phase its entry at offset $3D0. Board 1 has 6 and 11: 360 + 240 − 22 = 578.
+**Derived.** Frames = 60 × seconds + 24 × (last phase − 1) − 22. The seconds are the board's entry at `D_9AD4` offset $153 and the last phase its entry at offset $3D0. Board 1 has 6 and 11: 360 + 240 − 22 = 578. The table holds for a large dot taken while the ghosts are not switching colours. One taken while they switch lasts up to 23 frames longer, because the count of the running 24 frames is not set back.
 
 On board 17 and from board 19 on both entries are zero. The code does not treat zero as “no effect”. It makes the ghosts vulnerable, then counts phases upward looking for phase zero. The count passes its highest value and returns to zero after 6,097 frames, and zero is also the value for “nothing is running”, so the routine stops without changing the ghosts back. Until then they switch between white and blue as if the time were about to end; after it they stay white. They remain slow and catchable until they are caught, a life is lost or the board ends.
 
@@ -220,9 +227,9 @@ On board 17 and from board 19 on both entries are zero. The code does not treat 
 | 3 | 5 to 21 | 4/3 | 6/5 | 6/5, 4/3, 4/3 | 2/3 | 1/2 |
 | 4 | 22 and later | 8/7 | 8/7 | 6/5, 4/3, 4/3 | 1/2 | 1/2 |
 
-**Derived.** The figures are steps per frame. `func_99D6` reads a signed entry n from the group's row of `D_9AD4` and `func_99E2` adds 16n + 1 to a byte each frame, or nothing when n is 0. Every time the byte overflows the character takes one step more, or one less when the entry is negative, and the byte starts again from 16n + 1. The second Pac-Man column holds while the vulnerable time counts its seconds, before the blue and white phases.
+**Derived.** The figures are steps per frame. `func_99D6` reads a signed entry n from the group's row of `D_9AD4` and `func_99E2` adds 16n + 1 to a byte each frame, or nothing when n is 0. Every time the byte overflows the character takes one step more, or one less when the entry is negative, and the byte starts again from 16n + 1. The second Pac-Man column holds while the vulnerable time counts its seconds, before the blue and white phases. Group 4's entry for it gives 6/5, but boards 22 to 256 have no seconds to count, so Pac-Man keeps 8/7 there.
 
-- All the ghosts speed up together as the dots run out: on board 1 at 240 and at 250 dots of 260. The two numbers fall to 160 and 210 by board 15 (`func_9921`, `D_9954`). In groups 3 and 4 the second change has no effect, because its entry gives the same speed as the first.
+- All the dangerous ghosts speed up together as the dots run out: on board 1 at 240 and at 250 dots of 260. The two numbers fall to 160 and 210 by board 15 (`func_9921`, `D_9954`; each board's pair is in §10.2). In groups 3 and 4 the second change has no effect, because its entry gives the same speed as the first.
 - On board 1 Pac-Man outruns a ghost in an empty corridor (1 against 14/15) and is slower than it while he eats (8 steps in 9 frames). In group 4 every dangerous ghost outside the passage is faster than he is.
 - In group 3 a large dot slows Pac-Man down, from 4/3 to 6/5. On board 17 and from board 19 on the vulnerable time has no seconds to count, so his speed does not change.
 - A board reached by clearing the one before it keeps that board's group until a life is lost. `func_8DBB` picks the group before `func_8C3B` raises the board number. So board 2 is played at board 1's speeds, then at its own after the first loss.
@@ -243,8 +250,8 @@ The seconds are counts of 60 played frames (`func_985B`, `D_98B1`). The schedule
 |---|---|---|---|
 | First | $44 | Upper right | Pac-Man. |
 | Second | $4A | Upper left | A point 24 units ahead of Pac-Man. |
-| Third | $D8 | Lower right | Past Pac-Man, worked out on each axis. When he is right of the ghost or below it, a point as far beyond him as the ghost is short of him. It may lie outside the maze. When he is left of it or above it, the left or upper edge. |
-| Fourth | $28 | Lower left | Pac-Man, when he is 80 units or more away on either axis. Closer than that, its vertical target is a random value and its horizontal target stays as it was. |
+| Third | $D8 | Lower right | Past Pac-Man, worked out on each axis. When he is right of the ghost or below it, the target is twice his position less the ghost's, or the right or lower edge when that passes 255. It may lie outside the maze. When he is left of the ghost or above it, the target is the left or upper edge. |
+| Fourth | $28 | Lower left | Pac-Man, when he is 80 units or more away on either axis. Closer than that, both targets are random values, new ones every eighth frame. |
 
 **Derived.** 24 units are 24 ÷ 4 = 6 cells across or 24 ÷ 8 = 3 cells up or down. 80 units are 20 cells across or 10 cells up or down.
 
@@ -292,7 +299,7 @@ Every element is on the first board. Later boards change the bonus and the numbe
 
 **The passage.** A character going left leaves at horizontal position 42 and arrives at 202; going right it leaves at 202 and arrives at 42 (`func_8B54`). Near both edges the routine cuts the figure away column by column, so it slides out of view. Dangerous and vulnerable ghosts move at half a step per frame in both arms of the passage. Pac-Man keeps his speed.
 
-**The bonus** appears when 80 dots are taken and again at 160, large dots included (`func_9538`). It stays for 449 frames, Derived 7.5 seconds. Its time stands still while points show. A lost life removes it, and the same bonus does not return. Pac-Man takes it when the hardware reports that he overlaps one of its colours, the one in `D_007E`. On boards 3 and 4 only the stem has it, on 11 and 12 the foot, and from 13 on the head. Its value then stands in its place for 65 frames.
+**The bonus** appears when 80 dots are taken and again at 160, large dots included (`func_9538`). It stays for 449 frames, Derived 7.5 seconds. Its time stands still while points show. A lost life removes it, and the same bonus does not return. Pac-Man takes it when the hardware reports that the second of his four strips from the left overlaps one of its colours, the one in `D_007E` (`M2PF`). On boards 3 and 4 only the stem has it, on 11 and 12 the foot, and from 13 on the head. Its value then stands in its place for 65 frames.
 
 | Boards | Picture | Points |
 |---|---|---:|
@@ -343,23 +350,32 @@ Game Level offers eight starting boards: 1, 2, 3, 5, 7, 9, 11 and 13. Another pr
 
 ### 10.2 Beat chart
 
-| Board | What is new | Story |
-|---:|---|---|
-| 1 | The slowest ghosts and the longest vulnerable time | |
-| 2 | Speed group 2 | Interlude 1 follows |
-| 3 | The last ghost leaves the enclosure twice as early in a new game | |
-| 5 | Speed group 3, the fastest Pac-Man. The vulnerable time falls to 2.4 seconds. | Interlude 2 follows |
-| 6 | The vulnerable time rises to 7.8 seconds | |
-| 9 | The first vulnerable time of 1.4 seconds. A bonus of 2,000. | Interlude 3 follows |
-| 10 | The last long vulnerable time, 7.8 seconds | |
-| 13 | The bonus of 5,000, from here on | Interlude 3 again |
-| 14 | A last relief: 5.0 seconds | |
-| 17 | The vulnerable time does not end | Interlude 3, the last |
-| 18 | 1.4 seconds once more | |
-| 19 | The vulnerable time does not end, from here on | |
-| 22 | Speed group 4: Pac-Man and the vulnerable ghosts slower, the dangerous ghosts as before | |
+The goal is the same on every board: all 260 dots.
 
-**Derived.** The seconds are the frames of §6.3 divided by 60: 146, 470, 86, 470, 302 and 86. A speed group begins one board later than shown when the board is reached without losing a life on it (§6.4).
+| Board | Speed group | Ghosts speed up at | Vulnerable time | Bonus | What is new | Story |
+|---:|---:|---:|---:|---:|---|---|
+| 1 | 1 | 240, 250 dots | 9.6 s | 100 | The slowest ghosts and the longest vulnerable time | |
+| 2 | 2 | 230, 245 | 7.8 s | 300 | Faster characters | Interlude 1 follows |
+| 3 | 2 | 220, 240 | 6.0 s | 500 | The last ghost leaves the enclosure twice as early in a new game | |
+| 4 | 2 | 220, 240 | 4.2 s | 500 | Only the vulnerable time changes | |
+| 5 | 3 | 220, 240 | 2.4 s | 700 | The fastest Pac-Man, and shorter corner periods | Interlude 2 follows |
+| 6 | 3 | 210, 235 | 7.8 s | 700 | The vulnerable time is long again | |
+| 7 | 3 | 210, 235 | 2.4 s | 1,000 | A short vulnerable time again | |
+| 8 | 3 | 210, 235 | 2.4 s | 1,000 | Nothing: the numbers of board 7 | |
+| 9 | 3 | 200, 230 | 1.4 s | 2,000 | The first vulnerable time of 1.4 seconds | Interlude 3 follows |
+| 10 | 3 | 200, 230 | 7.8 s | 2,000 | The last vulnerable time of 7.8 seconds | |
+| 11 | 3 | 200, 230 | 3.2 s | 3,000 | A new bonus | |
+| 12 | 3 | 180, 220 | 1.4 s | 3,000 | The ghosts speed up at 180 dots, 20 earlier than before | |
+| 13 | 3 | 180, 220 | 1.4 s | 5,000 | The last new bonus | Interlude 3 again |
+| 14 | 3 | 180, 220 | 5.0 s | 5,000 | A last relief | |
+| 15 | 3 | 160, 210 | 1.4 s | 5,000 | The ghosts speed up as early as they ever do | |
+| 16 | 3 | 160, 210 | 1.4 s | 5,000 | Nothing: the numbers of board 15 | |
+| 17 | 3 | 160, 210 | no end | 5,000 | The vulnerable time does not end | Interlude 3, the last |
+| 18 | 3 | 160, 210 | 1.4 s | 5,000 | The vulnerable time ends once more | |
+| 19 to 21 | 3 | 160, 210 | no end | 5,000 | The vulnerable time does not end, from here on | |
+| 22 and later | 4 | 160, 210 | no end | 5,000 | Pac-Man and the vulnerable ghosts are slower, the dangerous ghosts as before | |
+
+**Derived.** The seconds are the frames of §6.3 divided by 60, for example 578 ÷ 60 = 9.6 and 86 ÷ 60 = 1.4. A speed group begins one board later than shown when the board is reached without losing a life on it (§6.4). In groups 3 and 4 the second of the two dot counts changes only the background tone. The last row holds up to board 256. The one-byte board number then starts again at board 1's value (§4).
 
 ### 10.3 Pacing
 
@@ -382,11 +398,11 @@ Pressure between boards does not rise evenly. The vulnerable time falls for five
 
 ### 10.5 Level seeds
 
-**Every board.** Pac-Man enters below the enclosure, on the centre line of row 16, facing left, between two runs of dots. The first ghost enters on the centre line just above the enclosure. The large dots are in the outermost columns, two in row 3 and two in row 16. The bonus stands on the centre line of row 12. The goal is all 260 dots.
+**Every board.** Pac-Man enters below the enclosure, on the centre line of row 16, facing left, between two runs of dots. The first ghost enters on the centre line just above the enclosure. The large dots are in the outermost columns, two in row 3 and two in row 16. From row 7 to row 13 only two columns hold dots, the long upright corridors left and right of the middle. Apart from the dots in those two columns, the ground around the enclosure and the passage row are empty. The bonus stands on the centre line of row 12. The goal is all 260 dots.
 
 **Derived.** Row = vertical position ÷ 8 − 4. Pac-Man's 164 gives 16.5, the middle of row 16.
 
-**Inferred.** The lower large dots lie in the starting row, one at each end, so the first choice of a life is which side to run to. The upper two reward a player who leads the ghosts away from the enclosure.
+**Inferred.** The lower large dots lie in the starting row, one at each end, so the first choice of a life is which side to run to. The upper two reward a player who leads the ghosts away from the enclosure. The empty ground in the middle pays nothing, so a player crosses it to escape or for the bonus.
 
 ---
 
@@ -412,10 +428,10 @@ The sketch shows where things stand in the maze. It leaves out the walls.
 - **Selection.** The title in large letters, the player count, the prompt to change it, the bonus symbol of the starting board and the prompt to change that, then the prompt to start.
 - **Scores.** The label above the active player's score blinks: 16 frames on, 16 off (`func_8D75`). With one player the second score is absent.
 - **Message line.** “READY!” and “GAME OVER” stand where the bonus appears. A bonus never meets them.
-- **Bottom line.** Reserve lives on the left, up to three. On the right one bonus symbol for each board reached, the newest on the left. There is room for seven, so from board 8 on the oldest drop out.
+- **Bottom line.** Reserve lives on the left, up to three. On the right one bonus symbol for each board from board 1 to the present one, the newest on the left. A game that starts on board 5 shows five at once. There is room for seven, so from board 8 on the oldest drop out.
 - **Points.** The value of a caught ghost replaces the ghost and Pac-Man where they met.
 
-A keypad sequence on the selection screen replaces the start prompt with a credit for the game's author (`func_9786`). The sequence is 7, 2, 2, 6, 2, 6, and the credit stays until the next key. A wrong sixth key shows it for a single frame.
+A keypad sequence on the selection screen replaces the start prompt with a credit for the game's author (`func_9786`). The sequence is 7, 2, 2, 6, 2, 6, and the credit stays until the next key. A wrong sixth key shows it for a single frame. Once shown, it does not come back until a game has been started or Reset has been pressed.
 
 ---
 
@@ -459,7 +475,7 @@ The game plays tunes at the start and in the interludes. During play one tone or
 | Start tune | New game | Two voices, 64 steps of 4 frames. The second voice is at half the first one's volume. | With the tune |
 | Background tone | Play, no vulnerable time running | Channel 2 sweeps down and up. The sweep becomes faster at each of the two dot counts of §6.4. | Another channel 2 sound replaces it |
 | Vulnerable tone | Large dot | Channel 2 sweeps in larger steps. | When the timer ends, even if every ghost has been caught and is dangerous again |
-| Eyes | A caught ghost on its way home | Channel 2 repeats a short fall of 11 frames. | The last pair of eyes is home |
+| Eyes | A caught ghost on its way home | Channel 2 repeats a short fall of 11 frames. | The last pair of eyes reaches the door, before it goes down |
 | Small dot | Each small dot | Channel 1, 6 frames. Rising and falling versions take turns. | By itself |
 | Bonus | Bonus taken | Channel 1 falls, holds and rises. | By itself |
 | Caught ghost | Contact | Channels 1, 3 and 4 rise for 33 frames. All else is silent. | With the pause |
@@ -477,12 +493,12 @@ The game plays tunes at the start and in the interludes. During play one tone or
 
 | Subject | Summary |
 |---|---|
-| Cartridge | 16 KB on two chips, 6502C assembly. [Code map](../CODE-MAP.md), FORMATS.md (not written yet) |
+| Cartridge | 16 KB on two chips, 6502C assembly. [Code map](../CODE-MAP.md), [FORMATS.md](../../FORMATS.md) |
 | Display | Character modes for the maze, players for the ghosts, missiles for Pac-Man |
 | Timing | One pass of the game loop for each vertical blank (`func_8497`) |
 | Hardware used | Stick, keypad, four sound channels, overlap registers. [PLATFORM.md](../../PLATFORM.md) |
 | Storage | None. The high score is in RAM |
-| Code structure | ARCHITECTURE.md (not written yet) |
+| Code structure | [ARCHITECTURE.md](../ARCHITECTURE.md) |
 
 ---
 
@@ -501,7 +517,11 @@ The game plays tunes at the start and in the interludes. During play one tone or
 - `D_9AD4` holds 55 bytes from offset $106 to $13C that no traced code reads. They look like short lists of positions, most ended by $FF.
 - `func_7000` writes 2 to `D_0086` when Pac-Man turns a corner. No traced code reads it.
 - `D_754E` holds six interlude scenes of 22 bytes. `func_7200` loads five. The fourth, at offset $65, is never loaded, because the second half after board 5 goes on from the first half's picture.
-- The cartridge header names the game. The game's own code never reads the header.
+- `D_754E` holds 710 zero bytes from offset $3EC, between the interludes' colours and their characters. No traced code reads them.
+- `func_8391` writes `D_0025` at power-on and at Reset. No code reads it.
+- `func_87D3` has a branch for a game that is over, but `func_8A33` selects the GAME OVER screen in the same frame, so the branch never runs. `func_8E18` has a branch that would give board 1 the long release times, and it never runs either, because the frame counter it tests has just been cleared.
+- The first 4 KB of the cartridge image (`D_6000`) hold no data: every byte is $FF.
+- The cartridge header holds the game's name and the year digits 82. The game's own code never reads the header.
 
 ### 15.3 Behaviours worth knowing
 
@@ -521,7 +541,8 @@ A port that wants to feel the same should keep the first group and decide about 
 - A newly reached board keeps the last board's speeds and schedule until a life is lost (§6.4).
 - The third or fourth ghost can leave through the enclosure's walls. It happens when a caught ghost is on its way out again, another large dot is taken, and that vulnerable time ends first. A ghost still moving sideways goes out through the side wall into the passage row. A ghost already moving up goes through the roof and then travels the centre column, through walls and past the edges of the screen. The model showed both with a vulnerable time of 86 frames, and the roof also with 146.
 - The third ghost's target treats the two directions differently (§6.5). When Pac-Man's coordinate is less than half the ghost's, the sum also wraps around, and the ghost aims to the wrong side of him.
-- The fourth ghost's random vertical target is a byte of the program's own code.
+- The fourth ghost's two random targets differ in kind. The horizontal one is the random number itself, and the vertical one is the byte of the program's own code that the number picks.
+- The keypad handler accepts Pause during an interlude, and the interlude runs on. `func_8DBB` then clears the request, so the next board starts without a pause.
 
 **What the design does well (Inferred).** One maze carries the whole game because the numbers around it change. The sound tells the player that a vulnerable time is running without a look at the ghosts. The corner periods and the reversals give a careful player moments to breathe.
 

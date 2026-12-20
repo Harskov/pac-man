@@ -15,7 +15,7 @@ from the values the code writes.
 | Interlude tune | `func_73E3` | 1 at volume 10, 2 at volume 8 | `func_7200` | 59 steps of 5 frames for each scene |
 | Background tone | `func_94B0` | 2 | play, when no other tone holds channel 2 | until another replaces it |
 | Vulnerable tone | `func_8FEA` | 2 | a large dot (`D_00DA`) | until the vulnerable time ends |
-| Caught ghost's return | `func_903F` | 2 | a caught ghost in the maze (`D_00D0`) | until the last one is home |
+| Caught ghost's return | `func_903F` | 2 | a caught ghost in the maze (`D_00D0`) | until the last one reaches the door |
 | Small dot | `func_90C8` | 1 | `func_9224` sets `D_00D2` | 6 frames |
 | Bonus taken | `func_8BEC` | 1 | `func_87D3` sets `D_00D5` | until the divider is back at $78 |
 | Extra life | `func_8BB9` | 4 | `func_935C` sets `D_00E8` | 120 frames |

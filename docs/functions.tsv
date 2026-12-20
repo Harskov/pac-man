@@ -115,4 +115,4 @@ func_9972	core	moves a dangerous or vulnerable ghost in the maze for one frame, 
 func_99B1	core	moves a caught ghost toward its target for one frame, two steps at most	called from func_95A8, func_964E; it touches no audio or display register
 func_99D6	core	loads speed entry Y as a size and a sign and runs on into func_99E2	called from func_7000, func_9972; it touches no audio or display register
 func_99E2	core	adds a speed to a character's accumulator and returns how many steps it takes this frame: one, two, or none when the speed is negative and the accumulator overflows	called from func_99B1, func_99D6; it touches no audio or display register
-func_9A06	core	renews one ghost's target every second frame, the four in turn: Pac-Man, a point ahead of him, a point past him, or, close to him, a random height; or the ghost's corner	called from func_87D3; it touches no audio or display register
+func_9A06	core	renews one ghost's target every second frame, the four in turn: Pac-Man, a point ahead of him, a point past him, or, close to him, a random point; or the ghost's corner	called from func_87D3; it touches no audio or display register
