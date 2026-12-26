@@ -25,6 +25,10 @@ The selection screen's prompts say what three of them are for: `PRESS 1-2 PLAYER
 key counts only when `D_004B` shows at least 10 vertical blanks since the last one, and a key that comes too soon
 restarts the count.
 
+**The attract counter.** `func_8497` stores a value from $47 to $4D in `D_0004`, the BIOS's attract mode counter, in every frame of
+its loop that is not paused while `D_0028` is 0 (`func_7200` has a loop of its own, so an interlude leaves it alone). `func_8A33` sets `D_0028` at the end of a game, and only a new game or Reset clears it, so
+the selection screen after a game leaves the counter to the BIOS.
+
 **Display list interrupts.** `VDSLST` holds one of three handlers, one for each screen. `D_0020` counts the interrupts
 of a frame.
 

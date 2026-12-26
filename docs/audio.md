@@ -40,7 +40,8 @@ pause. `func_87D3` calls it when a life is lost, `func_8C3B` when a board is cle
 is set up.
 
 **The caught ghost's sound** is the only one that writes AUDCTL: `func_905C` sets it to $84, which puts a high-pass
-filter on channel 1, and clears it at the end.
+filter on channel 1, and clears it at the end. No other routine writes AUDCTL, so a Start or Reset pressed while the points
+show leaves the filter on until the next catch ends.
 
 `func_903B` and `func_90EE` are the shared last stores to AUDC2 and AUDC1.
 

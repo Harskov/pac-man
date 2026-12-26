@@ -1,5 +1,5 @@
 ; moves Pac-Man by the stick of the player in D_0033; D_008A is the direction asked for (1 up, 2 down, 4 left, 8 right). On a diagonal the
-; axis pushed further by about 5 wins; nearer than that, the direction not asked for last time (D_00EE) is taken, so the two alternate.
+; axis pushed further by about 5 wins (up-right and down-left mirror one reading around 100); nearer than that the two alternate by D_00EE.
 ; Each step func_99D6 grants may reverse anywhere, turns only where func_93CF has the direction open, and ends with the dot test
 func_7000:
         lda     D_0033

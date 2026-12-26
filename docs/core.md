@@ -47,7 +47,8 @@ column, and `func_9633` takes a ghost up until it is above the door.
 
 **How a ghost chooses.** `func_9A06` writes each ghost's target to `D_00A0` (horizontal) and `D_00A4` (vertical). While
 `D_00E7` is 0 a dangerous ghost's target is its corner. While it is 1 the first ghost's target is Pac-Man, the second's
-is a point 24 positions ahead of him, the third's is worked out from its own distance to him, and the fourth's is
+is a point 24 positions ahead of him, the third's is worked out from its own distance to him (when his coordinate is less
+than half the ghost's, the one-byte sum wraps around), and the fourth's is
 Pac-Man until it comes within 80 of him on both axes; then its horizontal target is a
 number from `RANDOM`, and its vertical target is the byte of the program that this number picks. A vulnerable ghost's target is always Pac-Man. At a crossing `func_97B4` compares the distances on the two
 axes. It takes the open direction that shortens the longer one, then the one that shortens the other, and otherwise the
@@ -79,7 +80,8 @@ back.
 
 **The selection screen.** `func_8719` writes its texts from `D_9AD4`. `func_8696` and `func_86B2` write the score lines
 for one or two players. `func_9786` follows the keys pressed: after 7, 2, 2, 6, 2, 6 it replaces the start prompt with
-the credit for the game's author.
+the credit for the game's author. `KeyboardDeferredHandler` counts every accepted key in `D_00F3`, also in play, and only
+`func_9786` and `func_8DBB` set the count back.
 
 **Lives, labels and messages.** `func_8D36` draws the reserve lives. `func_8D75` blinks the label of the player whose
 turn it is. `func_8D6A` clears the message line, where READY! and GAME OVER appear.
